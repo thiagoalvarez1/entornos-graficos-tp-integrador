@@ -26,7 +26,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <a class="nav-link <?= ($currentPage == 'mis_promociones.php' ? 'active' : '') ?>"
                 href="mis_promociones.php">
                 <i class="fas fa-tags"></i>
-                <span>Mis Promocioness</span>
+                <span>Mis Promociones</span>
             </a>
         </li>
         <li class="nav-item">

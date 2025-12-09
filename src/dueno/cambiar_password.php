@@ -46,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $password_hash = password_hash($password_nueva, PASSWORD_DEFAULT);
 
             $query_update = "UPDATE usuarios SET 
-                            claveUsuario = :claveUsuario
-                            WHERE codUsuario = :user_id";
+                                claveUsuario = :claveUsuario
+                                WHERE codUsuario = :user_id";
 
             $stmt_update = $conn->prepare($query_update);
             $stmt_update->bindParam(':claveUsuario', $password_hash);
