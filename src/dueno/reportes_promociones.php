@@ -39,12 +39,14 @@ $stats = [
     'usos_pendientes' => 0
 ];
 
-// Estadísticas por promoción (versión simplificada)
+// Estadísticas por promoción (versión simplificada) - CON FECHAS AGREGADAS
 $query_promociones = "SELECT 
     p.codPromo,
     p.textoPromo,
     p.estadoPromo,
     p.categoriaCliente,
+    p.fechaDesdePromo,
+    p.fechaHastaPromo,
     0 as total_usos,
     0 as usos_aceptados,
     0 as usos_rechazados,
@@ -509,9 +511,9 @@ require_once '../includes/header-panel.php';
                 <select name="promocion" class="filter-select">
                     <option value="todas">Todas las promociones</option>
                     <?php foreach ($lista_promociones as $promo): ?>
-                            <option value="<?= $promo['codPromo'] ?>" <?= $filtro_promocion == $promo['codPromo'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($promo['textoPromo']) ?>
-                            </option>
+                                <option value="<?= $promo['codPromo'] ?>" <?= $filtro_promocion == $promo['codPromo'] ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($promo['textoPromo']) ?>
+                                </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -672,65 +674,104 @@ require_once '../includes/header-panel.php';
                 </thead>
                 <tbody>
                     <?php if (empty($promociones_stats)): ?>
-                            <tr>
-                                <td colspan="5" class="empty-state">
-                                    <i class="fas fa-chart-bar"></i>
-                                    <p>No hay promociones creadas</p>
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        <i class="fas fa-chart-bar"></i>
+                                        <p>No hay promociones creadas</p>
+                                    </td>
+                                </tr>
                     <?php else: ?>
-                            <?php foreach ($promociones_stats as $promo): ?>
-                                    <?php
-                                    $fecha_hasta = new DateTime($promo['fechaHastaPromo']);
-                                    $hoy = new DateTime();
-                                    $dias_restantes = $hoy->diff($fecha_hasta)->days;
-                                    $dias_total = (new DateTime($promo['fechaDesdePromo']))->diff($fecha_hasta)->days;
-                                    $dias_transcurridos = (new DateTime($promo['fechaDesdePromo']))->diff($hoy)->days;
-                                    $dias_transcurridos = min(max($dias_transcurridos, 0), $dias_total);
-                                    ?>
-                                    <tr>
-                                        <td>
-                                            <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">
-                                                <?= htmlspecialchars($promo['textoPromo']) ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge-modern badge-<?= strtolower($promo['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($promo['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
-                                                <?= $promo['categoriaCliente'] ?>
-                                            </span>
-                                        </td>
-                                        <td>
+                                <?php foreach ($promociones_stats as $promo): ?>
                                             <?php
-                                            $badge_class = [
-                                                'pendiente' => 'warning',
-                                                'aprobada' => 'success',
-                                                'denegada' => 'danger'
-                                            ][$promo['estadoPromo']] ?? 'warning';
+                                            // Verificar si las fechas existen y son válidas
+                                            $tiene_fechas_validas = false;
+                                            $dias_restantes = 0;
+                                            $dias_total = 0;
+                                            $dias_transcurridos = 0;
+
+                                            if (!empty($promo['fechaDesdePromo']) && !empty($promo['fechaHastaPromo'])) {
+                                                try {
+                                                    $fecha_desde = new DateTime($promo['fechaDesdePromo']);
+                                                    $fecha_hasta = new DateTime($promo['fechaHastaPromo']);
+                                                    $hoy = new DateTime();
+
+                                                    // Calcular días
+                                                    $dias_total = $fecha_desde->diff($fecha_hasta)->days;
+                                                    $dias_transcurridos = $fecha_desde->diff($hoy)->days;
+                                                    $dias_restantes = $hoy->diff($fecha_hasta)->days;
+
+                                                    // Ajustar valores
+                                                    $dias_transcurridos = min(max($dias_transcurridos, 0), $dias_total);
+
+                                                    // Si estamos antes de la fecha de inicio
+                                                    if ($hoy < $fecha_desde) {
+                                                        $dias_transcurridos = 0;
+                                                        $dias_restantes = $hoy->diff($fecha_desde)->days;
+                                                    }
+
+                                                    // Si estamos después de la fecha de fin
+                                                    if ($hoy > $fecha_hasta) {
+                                                        $dias_restantes = 0;
+                                                    }
+
+                                                    $tiene_fechas_validas = true;
+
+                                                } catch (Exception $e) {
+                                                    $tiene_fechas_validas = false;
+                                                }
+                                            }
                                             ?>
-                                            <span class="badge-modern badge-<?= $badge_class ?>">
-                                                <?= ucfirst($promo['estadoPromo']) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
-                                                    <span class="badge-modern badge-<?= $dias_restantes > 7 ? 'success' : ($dias_restantes > 0 ? 'warning' : 'danger') ?>">
-                                                        <?= $dias_restantes > 0 ? $dias_restantes . ' días' : 'Expirada' ?>
+                                            <tr>
+                                                <td>
+                                                    <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">
+                                                        <?= htmlspecialchars($promo['textoPromo']) ?>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge-modern badge-<?= strtolower($promo['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($promo['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
+                                                        <?= $promo['categoriaCliente'] ?>
                                                     </span>
-                                            <?php else: ?>
-                                                    <span class="badge-modern badge-secondary">-</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
-                                                    <span class="badge-modern badge-info">
-                                                        <?= $dias_transcurridos ?>/<?= $dias_total ?> días
+                                                </td>
+                                                <td>
+                                                    <?php
+                                                    $badge_class = [
+                                                        'pendiente' => 'warning',
+                                                        'aprobada' => 'success',
+                                                        'denegada' => 'danger'
+                                                    ][$promo['estadoPromo']] ?? 'warning';
+                                                    ?>
+                                                    <span class="badge-modern badge-<?= $badge_class ?>">
+                                                        <?= ucfirst($promo['estadoPromo']) ?>
                                                     </span>
-                                            <?php else: ?>
-                                                    <span class="badge-modern badge-secondary">-</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                            <?php endforeach; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if ($promo['estadoPromo'] == 'aprobada' && $tiene_fechas_validas): ?>
+                                                                <span class="badge-modern badge-<?= $dias_restantes > 7 ? 'success' : ($dias_restantes > 0 ? 'warning' : 'danger') ?>">
+                                                                    <?php
+                                                                    if ($dias_restantes > 0) {
+                                                                        echo $dias_restantes . ' días';
+                                                                    } elseif ($hoy < $fecha_desde) {
+                                                                        echo 'Próximamente';
+                                                                    } else {
+                                                                        echo 'Expirada';
+                                                                    }
+                                                                    ?>
+                                                                </span>
+                                                    <?php else: ?>
+                                                                <span class="badge-modern badge-secondary">-</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if ($promo['estadoPromo'] == 'aprobada' && $tiene_fechas_validas): ?>
+                                                                <span class="badge-modern badge-info">
+                                                                    <?= $dias_transcurridos ?>/<?= $dias_total ?> días
+                                                                </span>
+                                                    <?php else: ?>
+                                                                <span class="badge-modern badge-secondary">-</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -758,26 +799,26 @@ require_once '../includes/header-panel.php';
                 </thead>
                 <tbody>
                     <?php foreach ($categorias_stats as $categoria): ?>
-                            <?php
-                            $promos_categoria = array_filter($promociones_stats, fn($p) => $p['categoriaCliente'] == $categoria['categoriaCliente']);
-                            $total_categoria = count($promos_categoria);
-                            $aprobadas_categoria = count(array_filter($promos_categoria, fn($p) => $p['estadoPromo'] == 'aprobada'));
-                            $tasa_aprobacion = $total_categoria > 0 ? ($aprobadas_categoria / $total_categoria) * 100 : 0;
-                            ?>
-                            <tr>
-                                <td>
-                                    <span class="badge-modern badge-<?= strtolower($categoria['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($categoria['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
-                                        <?= $categoria['categoriaCliente'] ?>
-                                    </span>
-                                </td>
-                                <td><strong><?= $total_categoria ?></strong></td>
-                                <td><?= $aprobadas_categoria ?></td>
-                                <td>
-                                    <span class="badge-modern badge-<?= $tasa_aprobacion >= 70 ? 'success' : ($tasa_aprobacion >= 40 ? 'warning' : 'danger') ?>">
-                                        <?= round($tasa_aprobacion, 1) ?>%
-                                    </span>
-                                </td>
-                            </tr>
+                                <?php
+                                $promos_categoria = array_filter($promociones_stats, fn($p) => $p['categoriaCliente'] == $categoria['categoriaCliente']);
+                                $total_categoria = count($promos_categoria);
+                                $aprobadas_categoria = count(array_filter($promos_categoria, fn($p) => $p['estadoPromo'] == 'aprobada'));
+                                $tasa_aprobacion = $total_categoria > 0 ? ($aprobadas_categoria / $total_categoria) * 100 : 0;
+                                ?>
+                                <tr>
+                                    <td>
+                                        <span class="badge-modern badge-<?= strtolower($categoria['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($categoria['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
+                                            <?= $categoria['categoriaCliente'] ?>
+                                        </span>
+                                    </td>
+                                    <td><strong><?= $total_categoria ?></strong></td>
+                                    <td><?= $aprobadas_categoria ?></td>
+                                    <td>
+                                        <span class="badge-modern badge-<?= $tasa_aprobacion >= 70 ? 'success' : ($tasa_aprobacion >= 40 ? 'warning' : 'danger') ?>">
+                                            <?= round($tasa_aprobacion, 1) ?>%
+                                        </span>
+                                    </td>
+                                </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>

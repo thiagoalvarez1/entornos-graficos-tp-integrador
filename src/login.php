@@ -120,11 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <i class="fas fa-user-plus mb-1"></i>Regístrate aquí
                         </a>
                     </p>
-                    <p>
-                        <a href="#" class="auth-link">
-                            <i class="fas fa-key mb-1"></i>¿Olvidaste tu contraseña?
-                        </a>
-                    </p>
+
                 </div>
             </div>
         </div>

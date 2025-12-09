@@ -288,7 +288,7 @@ require_once '../includes/header-panel.php';
             <div class="card-body">
                 <div class="row text-center">
                     <div class="col-md-3 mb-3">
-                        <a href="promociones_disponibles.php" class="btn btn-outline-primary btn-lg w-100 h-100 py-3">
+                        <a href="../promociones.php" class="btn btn-outline-primary btn-lg w-100 h-100 py-3">
                             <i class="fas fa-search fa-2x mb-2"></i>
                             <br>
                             <span>Explorar Promociones</span>
@@ -301,20 +301,7 @@ require_once '../includes/header-panel.php';
                             <span>Mis Promociones</span>
                         </a>
                     </div>
-                    <div class="col-md-3 mb-3">
-                        <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 py-3">
-                            <i class="fas fa-qrcode fa-2x mb-2"></i>
-                            <br>
-                            <span>Mi Código QR</span>
-                        </a>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 py-3">
-                            <i class="fas fa-star fa-2x mb-2"></i>
-                            <br>
-                            <span>Favoritos</span>
-                        </a>
-                    </div>
+
                 </div>
             </div>
         </div>

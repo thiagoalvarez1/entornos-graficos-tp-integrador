@@ -2,7 +2,7 @@
 require_once 'includes/config.php';
 require_once 'includes/database.php';
 
-$pageTitle = "Promociones";
+$pageTitle = "Promociones - Bandera";
 require_once 'includes/header.php';
 
 // Función para convertir números a nombres de días
@@ -36,9 +36,9 @@ function convertirDias($diasSemana)
 $database = new Database();
 $conn = $database->getConnection();
 
-// Configuración de paginación - CORREGIDO
-$por_pagina = 5;
-$pagina_actual = isset($_GET['pagina']) ? max(1, (int) $_GET['pagina']) : 1; // Asegurar mínimo 1
+// Configuración de paginación
+$por_pagina = 6;
+$pagina_actual = isset($_GET['pagina']) ? max(1, (int) $_GET['pagina']) : 1;
 
 // Filtros
 $filtros = [
@@ -87,19 +87,19 @@ try {
     $total_promociones = $stmt_count->fetch(PDO::FETCH_ASSOC)['total'];
     $total_paginas = ceil($total_promociones / $por_pagina);
 
-    // CORRECCIÓN: Asegurar que la página actual esté dentro del rango válido
+    // Asegurar que la página actual esté dentro del rango válido
     if ($pagina_actual < 1)
         $pagina_actual = 1;
     if ($total_paginas > 0 && $pagina_actual > $total_paginas) {
         $pagina_actual = $total_paginas;
     }
 
-    // CORRECCIÓN: Calcular offset solo si hay resultados
+    // Calcular offset
     $offset = ($pagina_actual - 1) * $por_pagina;
     if ($offset < 0)
         $offset = 0;
 
-    // Query para obtener promociones con filtros y paginación - CORREGIDO
+    // Query para obtener promociones con filtros y paginación
     $query = "
         SELECT 
             p.codPromo, 
@@ -143,7 +143,7 @@ try {
         $stmt->bindValue($key, $value);
     }
 
-    // Vincular parámetros de paginación de manera segura
+    // Vincular parámetros de paginación
     $stmt->bindValue(':limit', $por_pagina, PDO::PARAM_INT);
     $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
@@ -165,237 +165,303 @@ try {
     $locales = $stmt_locales->fetchAll(PDO::FETCH_COLUMN);
 
 } catch (PDOException $e) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Error al cargar promociones: " . $e->getMessage() . "</div></div>";
+    echo "<div class='alert alert-danger'>Error al cargar promociones: " . $e->getMessage() . "</div>";
     $promociones = [];
 }
 
 // Construir URL base para paginación manteniendo filtros
-$url_base = "promociones.php?" . http_build_query($filtros);
+$url_base = "promociones.php?" . htmlspecialchars(http_build_query($filtros), ENT_QUOTES);
 ?>
-
 
 <link rel="stylesheet" href="css/promociones.css">
 
-<div class="container mt-4 mb-5">
+<div class="page-container">
     <!-- Header -->
-    <div class="row">
-        <div class="col-12 text-center mb-4">
-            <h1 class="fw-bold">Promociones Disponibles</h1>
-            <p class="lead text-muted">Aprovecha estas ofertas exclusivas de tus locales favoritos.</p>
-        </div>
+    <div class="page-header">
+        <h1 class="page-title">Promociones Disponibles del Shopping</h1>
+        <p class="page-subtitle">
+            Descubre todas las promociones activas de nuestros locales.
+            Aprovecha descuentos exclusivos y ofertas especiales en tu centro comercial favorito.
+        </p>
     </div>
 
     <!-- Filtros -->
-    <section aria-labelledby="filtros-titulo">
-        <h2 id="filtros-titulo" class="visually-hidden">Filtros de búsqueda</h2>
-        <div class="filters-section mb-4">
-            <form method="GET" class="filters-row" role="search" aria-label="Filtrar promociones">
-                <div class="filter-group">
-                    <label for="busqueda" class="filter-label">
-                        <i class="fas fa-search" aria-hidden="true"></i>
-                        Buscar promoción
-                    </label>
-                    <input type="text" id="busqueda" name="busqueda" class="filter-input" 
-                           placeholder="Texto de la promoción o local..."
-                           value="<?= htmlspecialchars($filtros['busqueda']) ?>"
-                           aria-describedby="busqueda-help">
-                    <small id="busqueda-help" class="visually-hidden">
-                        Busca por texto de promoción o nombre del local
-                    </small>
-                </div>
+    <div class="filters-section">
+        <form method="GET" class="filters-row">
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-search"></i>
+                    Buscar promoción
+                </label>
+                <input type="text" name="busqueda" class="filter-input" placeholder="Texto de la promoción o local..."
+                    value="<?= htmlspecialchars($filtros['busqueda']) ?>">
+            </div>
 
-                <div class="filter-group">
-                    <label for="categoria" class="filter-label">
-                        <i class="fas fa-star" aria-hidden="true"></i>
-                        Categoría
-                    </label>
-                    <select id="categoria" name="categoria" class="filter-select" aria-describedby="categoria-help">
-                        <option value="">Todas las categorías</option>
-                        <?php foreach ($categorias as $categoria): ?>
-                            <option value="<?= htmlspecialchars($categoria) ?>" <?= $filtros['categoria'] === $categoria ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($categoria) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <small id="categoria-help" class="visually-hidden">
-                        Filtra por categoría de cliente
-                    </small>
-                </div>
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-star"></i>
+                    Categoría
+                </label>
+                <select name="categoria" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <option value="<?= htmlspecialchars($categoria) ?>" <?= $filtros['categoria'] === $categoria ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($categoria) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="local" class="filter-label">
-                        <i class="fas fa-store" aria-hidden="true"></i>
-                        Local
-                    </label>
-                    <select id="local" name="local" class="filter-select" aria-describedby="local-help">
-                        <option value="">Todos los locales</option>
-                        <?php foreach ($locales as $local): ?>
-                            <option value="<?= htmlspecialchars($local) ?>" <?= $filtros['local'] === $local ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($local) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <small id="local-help" class="visually-hidden">
-                        Filtra por nombre del local
-                    </small>
-                </div>
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-store"></i>
+                    Local
+                </label>
+                <select name="local" class="filter-select">
+                    <option value="">Todos los locales</option>
+                    <?php foreach ($locales as $local): ?>
+                        <option value="<?= htmlspecialchars($local) ?>" <?= $filtros['local'] === $local ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($local) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <div class="filter-buttons">
-                        <button type="submit" class="btn-filter">
-                            <i class="fas fa-filter" aria-hidden="true"></i>
-                            Aplicar filtros
-                        </button>
-                        <a href="promociones.php" class="btn-filter btn-clear">
-                            <i class="fas fa-times" aria-hidden="true"></i>
-                            Limpiar filtros
-                        </a>
-                    </div>
+            <div class="filter-group">
+                <div class="filter-buttons">
+                    <button type="submit" class="btn-filter">
+                        <i class="fas fa-filter"></i>
+                        Aplicar filtros
+                    </button>
+                    <a href="promociones.php" class="btn-filter btn-clear">
+                        <i class="fas fa-times"></i>
+                        Limpiar
+                    </a>
                 </div>
-            </form>
-        </div>
-    </section>
+            </div>
+        </form>
+    </div>
 
     <!-- Barra de estadísticas -->
-    <div class="stats-info" aria-live="polite" aria-atomic="true">
-        Mostrando <span class="stats-count"><?= count($promociones) ?></span>
-        de <span class="stats-total"><?= $total_promociones ?></span>
-        <?= $total_promociones === 1 ? 'promoción' : 'promociones' ?>
-        <?php if ($total_paginas > 1): ?>
-            - Página <?= $pagina_actual ?> de <?= $total_paginas ?>
-        <?php endif; ?>
+    <div class="stats-bar">
+        <div class="stats-info">
+            Mostrando <span class="stats-count"><?= count($promociones) ?></span>
+            de <span class="stats-total"><?= $total_promociones ?></span>
+            <?= $total_promociones === 1 ? 'promoción' : 'promociones' ?>
+            <?php if (!empty($filtros['busqueda']) || !empty($filtros['categoria']) || !empty($filtros['local'])): ?>
+                con los filtros aplicados
+            <?php endif; ?>
+            <?php if ($total_paginas > 1): ?>
+                - Página <?= $pagina_actual ?> de <?= $total_paginas ?>
+            <?php endif; ?>
+        </div>
+        <div class="stats-info">
+            <i class="fas fa-gift"></i>
+            Ofertas Exclusivas Bandera Shopping
+        </div>
     </div>
 
     <!-- Grid de promociones -->
-    <section aria-labelledby="resultados-titulo">
-        <h2 id="resultados-titulo" class="visually-hidden">Resultados de promociones</h2>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            <?php if (!empty($promociones)): ?>
-                <?php foreach ($promociones as $index => $promo): ?>
-                    <div class="col">
-                        <article class="card h-100 border-0 shadow-sm" aria-labelledby="promo-<?= $promo['codPromo'] ?>-titulo">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h3 id="promo-<?= $promo['codPromo'] ?>-titulo" class="card-title fw-bold text-primary h5">
-                                        <?= htmlspecialchars($promo['nombreLocal']) ?>
-                                    </h3>
-                                    <span class="badge 
-                                        <?= $promo['categoriaCliente'] == 'Premium' ? 'bg-warning' :
-                                            ($promo['categoriaCliente'] == 'Medium' ? 'bg-info' : 'bg-secondary') ?>"
-                                        aria-label="Categoría: <?= htmlspecialchars($promo['categoriaCliente']) ?>">
-                                        <?= htmlspecialchars($promo['categoriaCliente']) ?>
-                                    </span>
-                                </div>
-                                <p class="card-subtitle mb-2 text-muted h6"><?= htmlspecialchars($promo['rubroLocal']) ?></p>
-                                <p class="card-text"><?= htmlspecialchars($promo['textoPromo']) ?></p>
-                            </div>
-                            <div class="card-footer bg-transparent border-0 pt-0">
-                                <ul class="list-unstyled mb-0 small" aria-label="Detalles de la promoción">
-                                    <li class="text-muted">
-                                        <i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>
-                                        <?= htmlspecialchars($promo['ubicacionLocal']) ?>
-                                    </li>
-                                    <li class="text-muted">
-                                        <i class="far fa-calendar-alt me-1" aria-hidden="true"></i>
-                                        Válido hasta: <?= date('d/m/Y', strtotime($promo['fechaHastaPromo'])) ?>
-                                    </li>
-                                    <li class="text-muted">
-                                        <i class="fas fa-clock me-1" aria-hidden="true"></i>
-                                        Días: <?= htmlspecialchars(convertirDias($promo['diasSemana'])) ?>
-                                    </li>
-                                </ul>
-                                <div class="d-grid mt-3">
-                                    <a href="login.php?id=<?= $promo['codPromo'] ?>" class="btn btn-primary-modern"
-                                       aria-label="Solicitar promoción de <?= htmlspecialchars($promo['nombreLocal']) ?> - <?= htmlspecialchars($promo['textoPromo']) ?>">
-                                        Solicitar Promoción <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
+    <?php if (!empty($promociones)): ?>
+        <div class="promociones-grid">
+            <?php foreach ($promociones as $index => $promo): ?>
+                <div class="promocion-card" style="animation-delay: <?= ($index * 0.1) ?>s">
+                    <div class="promocion-header">
+                        <div class="promocion-icon">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                        <h3 class="promocion-title">
+                            <?= htmlspecialchars($promo['nombreLocal']) ?>
+                        </h3>
                     </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <div class="col-12">
-                    <div class="alert alert-info" role="alert">
-                        <?php if (!empty($filtros['busqueda']) || !empty($filtros['categoria']) || !empty($filtros['local'])): ?>
-                            No hay promociones que coincidan con los filtros aplicados.
-                        <?php else: ?>
-                            No hay promociones activas en este momento. ¡Vuelve pronto!
-                        <?php endif; ?>
+
+                    <div class="promocion-info">
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <span><?= htmlspecialchars($promo['rubroLocal']) ?></span>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <span><?= htmlspecialchars($promo['ubicacionLocal']) ?></span>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <span>Válido hasta: <?= date('d/m/Y', strtotime($promo['fechaHastaPromo'])) ?></span>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <span>Días: <?= htmlspecialchars(convertirDias($promo['diasSemana'])) ?></span>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <span class="promocion-texto"><?= htmlspecialchars($promo['textoPromo']) ?></span>
+                        </div>
+                    </div>
+
+                    <div class="promocion-actions">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span
+                                class="categoria-badge 
+                                <?= $promo['categoriaCliente'] == 'Premium' ? 'categoria-premium' :
+                                    ($promo['categoriaCliente'] == 'Medium' ? 'categoria-medium' : 'categoria-inicial') ?>">
+                                <?= htmlspecialchars($promo['categoriaCliente']) ?>
+                            </span>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                Desde <?= date('d/m/Y', strtotime($promo['fechaDesdePromo'])) ?>
+                            </small>
+                        </div>
+
+                        <a href="login.php?id=<?= $promo['codPromo'] ?>" class="btn-promocion">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Solicitar Promoción
+                        </a>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php endforeach; ?>
         </div>
-    </section>
 
-    <!-- PAGINACIÓN -->
-    <?php if ($total_paginas > 1 && $total_promociones > 0): ?>
-        <nav aria-label="Paginación de promociones" class="mt-5">
-            <h3 class="visually-hidden">Navegación entre páginas</h3>
-            <ul class="pagination justify-content-center">
-                <!-- Botón Anterior -->
-                <li class="page-item <?= $pagina_actual == 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual - 1 ?>" 
-                       aria-label="Página anterior" <?= $pagina_actual == 1 ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
-                        <span aria-hidden="true">&laquo;</span>
-                    </a>
-                </li>
-
-                <!-- Números de página -->
-                <?php
-                $inicio = max(1, $pagina_actual - 2);
-                $fin = min($total_paginas, $pagina_actual + 2);
-
-                if ($inicio > 1) {
-                    echo '<li class="page-item"><a class="page-link" href="' . $url_base . '&pagina=1" aria-label="Ir a página 1">1</a></li>';
-                    if ($inicio > 2)
-                        echo '<li class="page-item disabled"><span class="page-link" aria-hidden="true">...</span></li>';
-                }
-
-                for ($i = $inicio; $i <= $fin; $i++):
-                    ?>
-                    <li class="page-item <?= $i == $pagina_actual ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= $url_base ?>&pagina=<?= $i ?>" 
-                           aria-label="Página <?= $i ?>" <?= $i == $pagina_actual ? 'aria-current="page"' : '' ?>>
-                            <?= $i ?>
+        <!-- PAGINACIÓN -->
+        <?php if ($total_paginas > 1): ?>
+            <nav aria-label="Paginación de promociones" class="pagination-section">
+                <ul class="pagination justify-content-center">
+                    <!-- Botón Anterior -->
+                    <li class="page-item <?= $pagina_actual == 1 ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual - 1 ?>" aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
                         </a>
                     </li>
-                <?php endfor; ?>
 
-                <?php if ($fin < $total_paginas): ?>
-                    <?php if ($fin < $total_paginas - 1): ?>
-                        <li class="page-item disabled"><span class="page-link" aria-hidden="true">...</span></li>
-                    <?php endif; ?>
-                    <li class="page-item"><a class="page-link" href="<?= $url_base ?>&pagina=<?= $total_paginas ?>"
-                           aria-label="Ir a página <?= $total_paginas ?>"><?= $total_paginas ?></a></li>
-                <?php endif; ?>
+                    <!-- Números de página -->
+                    <?php
+                    $inicio = max(1, $pagina_actual - 2);
+                    $fin = min($total_paginas, $pagina_actual + 2);
 
-                <!-- Botón Siguiente -->
-                <li class="page-item <?= $pagina_actual == $total_paginas ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual + 1 ?>" 
-                       aria-label="Página siguiente" <?= $pagina_actual == $total_paginas ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
-                        <span aria-hidden="true">&raquo;</span>
-                    </a>
-                </li>
-            </ul>
+                    if ($inicio > 1) {
+                        echo '<li class="page-item"><a class="page-link" href="' . $url_base . '&pagina=1">1</a></li>';
+                        if ($inicio > 2)
+                            echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                    }
 
-            <!-- Navegación rápida -->
-            <div class="text-center mt-3">
-                <label for="pagination-select" class="text-muted me-2">Ir a página:</label>
-                <select id="pagination-select" class="form-select d-inline-block w-auto mx-2 pagination-select"
-                    onchange="window.location.href='<?= htmlspecialchars($url_base, ENT_QUOTES) ?>&pagina=' + this.value"
-                    aria-label="Seleccionar página">
-                    <?php for ($i = 1; $i <= $total_paginas; $i++): ?>
-                        <option value="<?= $i ?>" <?= $i == $pagina_actual ? 'selected' : '' ?>>
-                            <?= $i ?>
-                        </option>
+                    for ($i = $inicio; $i <= $fin; $i++):
+                        ?>
+                        <li class="page-item <?= $i == $pagina_actual ? 'active' : '' ?>">
+                            <a class="page-link" href="<?= $url_base ?>&pagina=<?= $i ?>"><?= $i ?></a>
+                        </li>
                     <?php endfor; ?>
-                </select>
+
+                    <?php if ($fin < $total_paginas): ?>
+                        <?php if ($fin < $total_paginas - 1): ?>
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        <?php endif; ?>
+                        <li class="page-item"><a class="page-link"
+                                href="<?= $url_base ?>&pagina=<?= $total_paginas ?>"><?= $total_paginas ?></a></li>
+                    <?php endif; ?>
+
+                    <!-- Botón Siguiente -->
+                    <li class="page-item <?= $pagina_actual == $total_paginas ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual + 1 ?>" aria-label="Siguiente">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        <?php endif; ?>
+
+    <?php else: ?>
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-tags"></i>
             </div>
-        </nav>
+            <h3 class="empty-title">No se encontraron promociones</h3>
+            <p class="empty-text">
+                <?php if (!empty($filtros['busqueda']) || !empty($filtros['categoria']) || !empty($filtros['local'])): ?>
+                    No hay promociones que coincidan con los filtros aplicados.<br>
+                    Intenta modificar los criterios de búsqueda.
+                <?php else: ?>
+                    No hay promociones activas en este momento.<br>
+                    ¡Pronto habrá nuevas ofertas para ti!
+                <?php endif; ?>
+            </p>
+        </div>
     <?php endif; ?>
 </div>
 
-<?php
-require_once 'includes/footer.php';
-?>
+<!-- Botón flotante -->
+<div class="floating-action" onclick="scrollToTop()" title="Volver arriba">
+    <i class="fas fa-chevron-up"></i>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Smooth scroll to top
+        window.scrollToTop = function () {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        };
+
+        // Show/hide floating action button
+        const floatingBtn = document.querySelector('.floating-action');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 300) {
+                floatingBtn.style.opacity = '1';
+                floatingBtn.style.transform = 'translateY(0) scale(1)';
+            } else {
+                floatingBtn.style.opacity = '0';
+                floatingBtn.style.transform = 'translateY(20px) scale(0.8)';
+            }
+        });
+
+        // Enhanced hover effects
+        const promocionCards = document.querySelectorAll('.promocion-card');
+        promocionCards.forEach(card => {
+            card.addEventListener('mouseenter', function () {
+                this.style.transform = 'translateY(-12px) scale(1.02)';
+            });
+
+            card.addEventListener('mouseleave', function () {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Stats counter animation
+        const statsCount = document.querySelector('.stats-count');
+        const statsTotal = document.querySelector('.stats-total');
+
+        if (statsCount && statsTotal) {
+            const finalValue = parseInt(statsCount.textContent);
+            const totalValue = parseInt(statsTotal.textContent);
+            let currentValue = 0;
+            const increment = Math.max(1, Math.ceil(finalValue / 30));
+
+            const counter = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    statsCount.textContent = finalValue;
+                    clearInterval(counter);
+                } else {
+                    statsCount.textContent = currentValue;
+                }
+            }, 50);
+        }
+    });
+</script>
+
+<?php require_once 'includes/footer.php'; ?>

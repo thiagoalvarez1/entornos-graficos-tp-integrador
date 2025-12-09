@@ -199,8 +199,13 @@ $total_promociones = count($promociones_destacadas) > 0 ? count($promociones_des
         </div>
 
         <div class="row g-4">
-            <?php if (!empty($promociones_destacadas)): ?>
-                <?php foreach ($promociones_destacadas as $index => $promo):
+            <?php
+            // Limitar a solo 3 promociones
+            $promociones_limitadas = array_slice($promociones_destacadas, 0, 3);
+            ?>
+
+            <?php if (!empty($promociones_limitadas)): ?>
+                <?php foreach ($promociones_limitadas as $index => $promo):
                     $categoria = $promo['categoriaCliente'];
                     $card_class = match ($categoria) {
                         'Premium' => 'card-premium',
@@ -264,43 +269,45 @@ $total_promociones = count($promociones_destacadas) > 0 ? count($promociones_des
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <!-- Tarjeta ejemplo si no hay promociones -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="promo-card card-premium">
-                        <div class="card-header">
-                            <span class="category-badge badge-premium">
-                                <i class="fas fa-crown"></i> Premium
-                            </span>
-                        </div>
+                <!-- Mostrar 3 tarjetas de ejemplo si no hay promociones -->
+                <?php for ($i = 0; $i < 3; $i++): ?>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="promo-card card-premium">
+                            <div class="card-header">
+                                <span class="category-badge badge-premium">
+                                    <i class="fas fa-crown"></i> Premium
+                                </span>
+                            </div>
 
-                        <div class="card-body">
-                            <h4 class="promo-title">Título de la promoción de ejemplo</h4>
-                            <p class="promo-description">Descripción de la promoción disponible por tiempo limitado.</p>
+                            <div class="card-body">
+                                <h4 class="promo-title">Título de la promoción de ejemplo</h4>
+                                <p class="promo-description">Descripción de la promoción disponible por tiempo limitado.</p>
 
-                            <div class="promo-details">
-                                <div class="detail-item">
-                                    <i class="fas fa-calendar-alt"></i>
-                                    <span>Hasta 31/12/2025</span>
-                                </div>
-                                <div class="detail-item">
-                                    <i class="fas fa-clock"></i>
-                                    <span>Lunes a Viernes</span>
-                                </div>
-                                <div class="detail-item">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    <span>Planta Baja, Local 15</span>
+                                <div class="promo-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Hasta 31/12/2025</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Lunes a Viernes</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>Planta Baja, Local 15</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="card-footer">
-                            <a href="login.php" class="btn-claim">
-                                <span>Iniciar sesión</span>
-                                <i class="fas fa-sign-in-alt"></i>
-                            </a>
+                            <div class="card-footer">
+                                <a href="login.php" class="btn-claim">
+                                    <span>Iniciar sesión</span>
+                                    <i class="fas fa-sign-in-alt"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
+                <?php endfor; ?>
             <?php endif; ?>
         </div>
 

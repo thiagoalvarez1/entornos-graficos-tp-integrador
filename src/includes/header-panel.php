@@ -13,7 +13,8 @@ $userEmail = $isLoggedIn ? $_SESSION['user_email'] : '';
 $currentUri = $_SERVER['REQUEST_URI'];
 $isAdminPanel = strpos($currentUri, '/admin/') !== false;
 $isDuenoPanel = strpos($currentUri, '/dueno/') !== false;
-$panelType = $isAdminPanel ? 'admin' : ($isDuenoPanel ? 'dueno' : '');
+$isClientePanel = strpos($currentUri, '/cliente/') !== false;
+$panelType = $isAdminPanel ? 'admin' : ($isDuenoPanel ? 'dueno' : ($isClientePanel ? 'cliente' : ''));
 
 // Configuración del panel
 $panelConfig = [
@@ -30,9 +31,20 @@ $panelConfig = [
     'dueno' => [
         'title' => 'Panel de Dueño',
         'menu' => [
+            ['icon' => 'fa-store', 'text' => 'Mi Local', 'link' => 'mi_local.php'],
             ['icon' => 'fa-tags', 'text' => 'Mis Promociones', 'link' => 'mis_promociones.php'],
             ['icon' => 'fa-clipboard-check', 'text' => 'Solicitudes', 'link' => 'mis_solicitudes.php'],
-            ['icon' => 'fa-chart-line', 'text' => 'Estadísticas', 'link' => 'reportes_promociones.php']
+            ['icon' => 'fa-chart-line', 'text' => 'Estadísticas', 'link' => 'reportes_promociones.php'],
+            ['icon' => 'fa-user-edit', 'text' => 'Editar Perfil', 'link' => 'editar_perfil.php'],
+            ['icon' => 'fa-key', 'text' => 'Cambiar Contraseña', 'link' => 'cambiar_password.php']
+        ]
+    ],
+    'cliente' => [
+        'title' => 'Panel de Cliente',
+        'menu' => [
+            ['icon' => 'fa-tags', 'text' => 'Mis Promociones', 'link' => 'mis_promociones.php'],
+            ['icon' => 'fa-user-edit', 'text' => 'Editar Perfil', 'link' => 'editar_perfil.php'],
+            ['icon' => 'fa-key', 'text' => 'Cambiar Contraseña', 'link' => 'cambiar_password.php']
         ]
     ]
 ];
@@ -86,18 +98,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <div class="menu-divider"></div>
 
                 <!-- Menú común -->
-                <?php if ($_SESSION['user_type'] === 'dueño de local'): ?>
-                    <a class="nav-link" href="../dueno/mi_local.php">
-                        <i class="fas fa-tags"></i>
-                        <span>Mi local</span>
-                    </a>
-                <?php endif; ?>
-                <?php if ($_SESSION['user_type'] === 'cliente'): ?>
-                    <a class="nav-link" href="../cliente/mis_promociones.php">
-                        <i class="fas fa-tags"></i>
-                        <span>Mis Promociones</span>
-                    </a>
-                <?php endif; ?>
                 <a class="nav-link" href="<?= SITE_URL ?>index.php">
                     <i class="fas fa-home"></i>
                     <span>Volver al Sitio</span>
@@ -114,6 +114,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         <button class="mobile-toggle" id="mobileToggle">
             <i class="fas fa-bars"></i>
         </button>
+
+        <!-- Overlay para móvil -->
+        <div class="sidebar-overlay"></div>
 
         <!-- Contenido Principal -->
         <main class="main-content">
