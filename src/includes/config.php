@@ -5,10 +5,10 @@
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'shopping_promos');
 define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_PASS', 'patineta24');
 
 // Configuración de la aplicación
-define('SITE_URL', 'http://localhost/shopping-promos/src/');
+define('SITE_URL', 'http://localhost/entornos-graficos-tp-integrador/src/');
 
 // Tipos de usuario
 define('USER_ADMIN', 'administrador');
@@ -28,12 +28,10 @@ define('USER_STATUS_UNVERIFIED', 'no_verificado');
 
 define('SMTP_HOST', 'smtp.gmail.com');
 define('SMTP_PORT', 587);
-define('SMTP_USERNAME', 'tu-email@gmail.com'); // CAMBIA esto
-define('SMTP_PASSWORD', 'tu-password-de-aplicacion'); // Password de aplicación
-define('SMTP_FROM_EMAIL', 'tu-email@gmail.com'); // CAMBIA esto
+define('SMTP_USERNAME', 'banderashopping@gmail.com');
+define('SMTP_PASSWORD', 'nyqa dkwo tyiw rhtq');
+define('SMTP_FROM_EMAIL', 'banderashopping@gmail.com');
 define('SMTP_FROM_NAME', 'Bandera Shopping');
-
-
 
 // Iniciar sesión de manera SEGURA (SOLO aquí)
 if (session_status() === PHP_SESSION_NONE) {

@@ -17,8 +17,16 @@ if (isset($_GET['token'])) {
     $result = $auth->verifyEmail($token);
 
     if ($result['success']) {
-        $message = $result['message'];
-        $messageType = 'success';
+        // AUTO-LOGIN
+        if ($auth->loginByEmail($result['email'])) {
+            $message = $result['message'] . " <br><strong>¡Sesión iniciada automáticamente!</strong>";
+            $messageType = 'success';
+            // Redirección automática en 3 segundos
+            header("refresh:3;url=index.php"); 
+        } else {
+            $message = $result['message'];
+            $messageType = 'success';
+        }
     } else {
         $message = $result['message'];
         $messageType = 'error';
@@ -275,9 +283,9 @@ if (isset($_GET['token'])) {
 
             <div class="verification-actions">
                 <?php if ($messageType === 'success'): ?>
-                        <a href="login.php" class="btn-verification btn-primary-custom">
-                            <i class="fas fa-sign-in-alt"></i>
-                            Iniciar Sesión
+                        <a href="index.php" class="btn-verification btn-primary-custom">
+                            <i class="fas fa-user-check"></i>
+                            Ir a mi Panel
                         </a>
                 <?php else: ?>
                         <a href="register.php" class="btn-verification btn-primary-custom">
