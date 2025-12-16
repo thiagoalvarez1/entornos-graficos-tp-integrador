@@ -43,31 +43,6 @@ $top_promociones = $stmt_top_promos->fetchAll(PDO::FETCH_ASSOC);
 
 // Procesar generación de reportes
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['generar_reporte'])) {
-    $tipo_reporte = $_POST['tipo_reporte'];
-    $formato = $_POST['formato'];
-
-    // Aquí iría la lógica para generar el reporte en el formato especificado
-    // Por ahora simulamos la generación
-    switch ($tipo_reporte) {
-        case 'promociones':
-            $mensaje = "Reporte de promociones generado exitosamente en formato " . strtoupper($formato);
-            break;
-        case 'usuarios':
-            $mensaje = "Reporte de usuarios generado exitosamente en formato " . strtoupper($formato);
-            break;
-        case 'locales':
-            $mensaje = "Reporte de locales generado exitosamente en formato " . strtoupper($formato);
-            break;
-        case 'usos':
-            $mensaje = "Reporte de usos generado exitosamente en formato " . strtoupper($formato);
-            break;
-        default:
-            $mensaje = "Tipo de reporte no válido";
-    }
-
-    $_SESSION['reporte_generado'] = $mensaje;
-    header('Location: reportes.php');
-    exit();
 }
 
 $pageTitle = "Reportes y Estadísticas";
@@ -202,16 +177,14 @@ require_once '../includes/header-panel.php';
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form method="POST" id="reporteForm">
+                    <form id="reporteForm" aria-describedby="reporteHelp">
                         <div class="mb-3">
                             <label class="form-label">Tipo de Reporte</label>
-                            <select name="tipo_reporte" class="form-select" required>
+                            <select name="tipo_reporte" class="form-select" required aria-label="Seleccionar tipo de reporte">
                                 <option value="">Seleccionar tipo...</option>
                                 <option value="promociones">Promociones del Sistema</option>
                                 <option value="usuarios">Usuarios Registrados</option>
                                 <option value="locales">Locales Comerciales</option>
-                                <option value="usos">Usos de Promociones</option>
-                                <option value="estadisticas">Estadísticas Generales</option>
                             </select>
                         </div>
 
@@ -224,63 +197,60 @@ require_once '../includes/header-panel.php';
                                     <i class="fas fa-file-pdf text-danger me-1"></i> PDF
                                 </label>
                             </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="formato" value="excel" id="excel">
-                                <label class="form-check-label" for="excel">
-                                    <i class="fas fa-file-excel text-success me-1"></i> Excel
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="formato" value="csv" id="csv">
-                                <label class="form-check-label" for="csv">
-                                    <i class="fas fa-file-csv text-info me-1"></i> CSV
-                                </label>
-                            </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Rango de Fechas (Opcional)</label>
                             <div class="row">
                                 <div class="col-md-6">
-                                    <input type="date" name="fecha_desde" class="form-control" placeholder="Desde">
+                                    <input type="date" name="fecha_desde" class="form-control" placeholder="Desde" aria-label="Fecha desde">
                                 </div>
                                 <div class="col-md-6">
-                                    <input type="date" name="fecha_hasta" class="form-control" placeholder="Hasta">
+                                    <input type="date" name="fecha_hasta" class="form-control" placeholder="Hasta" aria-label="Fecha hasta">
                                 </div>
                             </div>
                         </div>
 
-                        <button type="submit" name="generar_reporte" class="btn btn-primary w-100">
+                        <div class="mb-3">
+                            <label class="form-label">Columnas a incluir</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Promoción" id="colPromo" checked>
+                                        <label class="form-check-label" for="colPromo">Promoción</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Local" id="colLocal" checked>
+                                        <label class="form-check-label" for="colLocal">Local</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Categoría" id="colCategoria" checked>
+                                        <label class="form-check-label" for="colCategoria">Categoría</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Estado" id="colEstado" checked>
+                                        <label class="form-check-label" for="colEstado">Estado</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Desde" id="colDesde" checked>
+                                        <label class="form-check-label" for="colDesde">Desde</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]" value="Hasta" id="colHasta" checked>
+                                        <label class="form-check-label" for="colHasta">Hasta</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <small id="reporteHelp" class="form-text text-muted">Las columnas aplican según el tipo de reporte seleccionado.</small>
+                        </div>
+
+                        <button type="submit" name="generar_reporte" class="btn btn-primary w-100" aria-label="Generar reporte PDF">
                             <i class="fas fa-download me-2"></i>Generar Reporte
                         </button>
                     </form>
 
-                    <!-- Reportes Rápidos -->
-                    <div class="mt-4">
-                        <h6 class="text-muted mb-3">Reportes Rápidos</h6>
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <form method="POST" class="d-inline w-100">
-                                    <input type="hidden" name="tipo_reporte" value="estadisticas">
-                                    <input type="hidden" name="formato" value="pdf">
-                                    <button type="submit" name="generar_reporte"
-                                        class="btn btn-outline-primary w-100 btn-sm">
-                                        <i class="fas fa-chart-bar me-1"></i>Resumen PDF
-                                    </button>
-                                </form>
-                            </div>
-                            <div class="col-md-6">
-                                <form method="POST" class="d-inline w-100">
-                                    <input type="hidden" name="tipo_reporte" value="usos">
-                                    <input type="hidden" name="formato" value="excel">
-                                    <button type="submit" name="generar_reporte"
-                                        class="btn btn-outline-success w-100 btn-sm">
-                                        <i class="fas fa-file-excel me-1"></i>Usos Excel
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -326,7 +296,7 @@ require_once '../includes/header-panel.php';
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Animación de números en estadísticas
         const statNumbers = document.querySelectorAll('.card-panel h3');
         statNumbers.forEach(stat => {
@@ -346,36 +316,102 @@ require_once '../includes/header-panel.php';
             }
         });
 
-        // Validación del formulario de reportes
+        // Exportación a PDF con feedback
         const reporteForm = document.getElementById('reporteForm');
-        reporteForm.addEventListener('submit', function (e) {
-            const tipoReporte = this.tipo_reporte.value;
-            if (!tipoReporte) {
-                e.preventDefault();
+        reporteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tipo = this.tipo_reporte.value;
+            if (!tipo) {
                 alert('Por favor selecciona un tipo de reporte');
-                return false;
+                return;
             }
-
-            // Mostrar indicador de carga
+            const desde = this.fecha_desde.value || '';
+            const hasta = this.fecha_hasta.value || '';
+            const columnas = Array.from(this.querySelectorAll('input[name="columnas[]"]:checked')).map(i => i.value);
             const submitBtn = this.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generando...';
             submitBtn.disabled = true;
-
-            setTimeout(() => {
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            }, 3000);
+            const statusLive = document.createElement('div');
+            statusLive.setAttribute('role', 'status');
+            statusLive.setAttribute('aria-live', 'polite');
+            statusLive.className = 'visually-hidden';
+            statusLive.textContent = 'Generando reporte';
+            this.appendChild(statusLive);
+            const url = `../api/report_data.php?tipo=${encodeURIComponent(tipo)}${desde?`&fecha_desde=${encodeURIComponent(desde)}`:''}${hasta?`&fecha_hasta=${encodeURIComponent(hasta)}`:''}` + (columnas.length ? `&` + columnas.map(c => `columnas[]=${encodeURIComponent(c)}`).join('&') : '');
+            const tryLoadLogo = () => fetch('../img/logo.png').then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(res => {
+                const reader = new FileReader();
+                reader.onload = () => res(reader.result);
+                reader.readAsDataURL(b);
+            })).catch(() => null);
+            Promise.all([fetch(url, {
+                    credentials: 'same-origin'
+                }).then(r => r.json()), tryLoadLogo()])
+                .then(([data, logo]) => {
+                    if (data.error) throw new Error('Error al obtener datos');
+                    const doc = new window.jspdf.jsPDF({
+                        unit: 'pt',
+                        format: 'a4'
+                    });
+                    const title = `${data.site} - ${data.tipo.toUpperCase()} (${new Date().toLocaleDateString()})`;
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(14);
+                    if (logo) {
+                        doc.addImage(logo, 'PNG', 40, 28, 24, 24);
+                        doc.text(title, 70, 40);
+                    } else {
+                        doc.text(title, 40, 40);
+                    }
+                    doc.setFontSize(10);
+                    const filtersLine = `Filtros: ${data.filters.fecha_desde||'-'} a ${data.filters.fecha_hasta||'-'}`;
+                    doc.text(filtersLine, 40, 60);
+                    const keys = data.rows.length ? Object.keys(data.rows[0]) : columnas;
+                    const selected = columnas.length ? keys.filter(k => columnas.includes(k)) : keys;
+                    const body = data.rows.map(r => selected.map(k => r[k] ?? ''));
+                    doc.autoTable({
+                        head: [selected],
+                        body,
+                        startY: 80,
+                        styles: {
+                            fontSize: 9,
+                            cellPadding: 4
+                        },
+                        headStyles: {
+                            fillColor: [60, 141, 188],
+                            textColor: 255
+                        },
+                        alternateRowStyles: {
+                            fillColor: [245, 245, 245]
+                        }
+                    });
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(9);
+                        doc.text(`${i} / ${pageCount}`, doc.internal.pageSize.getWidth() - 40, doc.internal.pageSize.getHeight() - 30, {
+                            align: 'right'
+                        });
+                    }
+                    doc.save(`reporte_${data.tipo}_${Date.now()}.pdf`);
+                })
+                .catch(() => {
+                    alert('No se pudo generar el PDF. Intenta nuevamente.');
+                })
+                .finally(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    statusLive.remove();
+                });
         });
 
         // Efectos hover para las tarjetas
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
-            card.addEventListener('mouseenter', function () {
+            card.addEventListener('mouseenter', function() {
                 this.style.transform = 'translateY(-5px)';
             });
 
-            card.addEventListener('mouseleave', function () {
+            card.addEventListener('mouseleave', function() {
                 this.style.transform = 'translateY(0)';
             });
         });
@@ -388,5 +424,7 @@ require_once '../includes/header-panel.php';
         document.querySelector('input[name="fecha_hasta"]').valueAsDate = today;
     });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
 <?php require_once '../includes/footer-panel.php'; ?>

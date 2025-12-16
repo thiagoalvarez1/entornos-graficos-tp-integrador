@@ -262,7 +262,8 @@ require_once '../includes/header-panel.php';
         margin-bottom: 0.5rem;
     }
 
-    .filter-select, .filter-input {
+    .filter-select,
+    .filter-input {
         width: 100%;
         padding: 0.75rem 1rem;
         border: 2px solid rgba(139, 92, 246, 0.1);
@@ -272,7 +273,8 @@ require_once '../includes/header-panel.php';
         transition: all 0.2s ease;
     }
 
-    .filter-select:focus, .filter-input:focus {
+    .filter-select:focus,
+    .filter-input:focus {
         outline: none;
         border-color: var(--primary-purple);
         box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
@@ -305,6 +307,27 @@ require_once '../includes/header-panel.php';
         box-shadow: var(--shadow-soft);
         border: 1px solid var(--border-color);
         backdrop-filter: blur(20px);
+    }
+
+    .export-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+        align-items: center;
+    }
+
+    .export-btn {
+        background: linear-gradient(135deg, var(--accent-blue), var(--primary-purple));
+        color: #fff;
+        border: none;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        justify-content: center;
     }
 
     .section-header {
@@ -356,9 +379,17 @@ require_once '../includes/header-panel.php';
         border-radius: 50%;
     }
 
-    .progress-dot.accepted { background: var(--accent-green); }
-    .progress-dot.rejected { background: var(--accent-red); }
-    .progress-dot.pending { background: var(--accent-orange); }
+    .progress-dot.accepted {
+        background: var(--accent-green);
+    }
+
+    .progress-dot.rejected {
+        background: var(--accent-red);
+    }
+
+    .progress-dot.pending {
+        background: var(--accent-orange);
+    }
 
     .progress-label {
         font-size: 0.875rem;
@@ -387,9 +418,17 @@ require_once '../includes/header-panel.php';
         transition: width 0.6s ease;
     }
 
-    .progress-fill.accepted { background: var(--accent-green); }
-    .progress-fill.rejected { background: var(--accent-red); }
-    .progress-fill.pending { background: var(--accent-orange); }
+    .progress-fill.accepted {
+        background: var(--accent-green);
+    }
+
+    .progress-fill.rejected {
+        background: var(--accent-red);
+    }
+
+    .progress-fill.pending {
+        background: var(--accent-orange);
+    }
 
     .table-modern {
         width: 100%;
@@ -466,11 +505,11 @@ require_once '../includes/header-panel.php';
         .main-content-panel {
             padding: 1rem;
         }
-        
+
         .stats-grid {
             grid-template-columns: 1fr;
         }
-        
+
         .filter-row {
             grid-template-columns: 1fr;
         }
@@ -493,7 +532,7 @@ require_once '../includes/header-panel.php';
 
     <!-- Filtros -->
     <div class="filter-section">
-        <form method="GET" class="filter-row">
+        <form method="GET" class="filter-row" id="filtrosForm" aria-label="Filtros de estadísticas">
             <div class="filter-group">
                 <label><i class="fas fa-calendar"></i> Fecha Desde</label>
                 <input type="date" name="fecha_desde" class="filter-select" value="<?= $fecha_desde ?>">
@@ -509,9 +548,9 @@ require_once '../includes/header-panel.php';
                 <select name="promocion" class="filter-select">
                     <option value="todas">Todas las promociones</option>
                     <?php foreach ($lista_promociones as $promo): ?>
-                            <option value="<?= $promo['codPromo'] ?>" <?= $filtro_promocion == $promo['codPromo'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($promo['textoPromo']) ?>
-                            </option>
+                        <option value="<?= $promo['codPromo'] ?>" <?= $filtro_promocion == $promo['codPromo'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($promo['textoPromo']) ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -522,6 +561,49 @@ require_once '../includes/header-panel.php';
                 </button>
             </div>
         </form>
+        <div class="export-bar">
+            <div>
+                <label style="font-weight:600;">Tipo de reporte</label>
+                <select id="tipoReporteDueno" class="filter-select" aria-label="Tipo de reporte">
+                    <option value="promociones">Promociones</option>
+                    <option value="usos">Usos de Promociones</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-weight:600;">Columnas</label>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Promoción" checked> <span>Promoción</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Local" checked> <span>Local</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Categoría" checked> <span>Categoría</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Estado" checked> <span>Estado</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Desde" checked> <span>Desde</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" value="Hasta" checked> <span>Hasta</span>
+                    </label>
+                    <label class="form-check usos-only" style="display:none;">
+                        <input class="form-check-input" type="checkbox" value="Fecha"> <span>Fecha</span>
+                    </label>
+                    <label class="form-check usos-only" style="display:none;">
+                        <input class="form-check-input" type="checkbox" value="Cliente"> <span>Cliente</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <button id="btnExportDueno" class="export-btn" aria-label="Descargar PDF">
+                    <i class="fas fa-file-pdf"></i> Descargar PDF
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Estadísticas Generales -->
@@ -602,7 +684,7 @@ require_once '../includes/header-panel.php';
             </div>
             <h3 class="section-title">Distribución de Estados</h3>
         </div>
-        
+
         <div class="progress-container">
             <?php
             $total_promos = count($promociones_stats);
@@ -658,7 +740,7 @@ require_once '../includes/header-panel.php';
             </div>
             <h3 class="section-title">Estadísticas por Promoción</h3>
         </div>
-        
+
         <div style="overflow-x: auto;">
             <table class="table-modern">
                 <thead>
@@ -672,65 +754,65 @@ require_once '../includes/header-panel.php';
                 </thead>
                 <tbody>
                     <?php if (empty($promociones_stats)): ?>
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <p>No hay promociones creadas</p>
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($promociones_stats as $promo): ?>
+                            <?php
+                            $fecha_hasta = new DateTime($promo['fechaHastaPromo']);
+                            $hoy = new DateTime();
+                            $dias_restantes = $hoy->diff($fecha_hasta)->days;
+                            $dias_total = (new DateTime($promo['fechaDesdePromo']))->diff($fecha_hasta)->days;
+                            $dias_transcurridos = (new DateTime($promo['fechaDesdePromo']))->diff($hoy)->days;
+                            $dias_transcurridos = min(max($dias_transcurridos, 0), $dias_total);
+                            ?>
                             <tr>
-                                <td colspan="5" class="empty-state">
-                                    <i class="fas fa-chart-bar"></i>
-                                    <p>No hay promociones creadas</p>
+                                <td>
+                                    <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">
+                                        <?= htmlspecialchars($promo['textoPromo']) ?>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-modern badge-<?= strtolower($promo['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($promo['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
+                                        <?= $promo['categoriaCliente'] ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php
+                                    $badge_class = [
+                                        'pendiente' => 'warning',
+                                        'aprobada' => 'success',
+                                        'denegada' => 'danger'
+                                    ][$promo['estadoPromo']] ?? 'warning';
+                                    ?>
+                                    <span class="badge-modern badge-<?= $badge_class ?>">
+                                        <?= ucfirst($promo['estadoPromo']) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
+                                        <span class="badge-modern badge-<?= $dias_restantes > 7 ? 'success' : ($dias_restantes > 0 ? 'warning' : 'danger') ?>">
+                                            <?= $dias_restantes > 0 ? $dias_restantes . ' días' : 'Expirada' ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge-modern badge-secondary">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
+                                        <span class="badge-modern badge-info">
+                                            <?= $dias_transcurridos ?>/<?= $dias_total ?> días
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge-modern badge-secondary">-</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
-                    <?php else: ?>
-                            <?php foreach ($promociones_stats as $promo): ?>
-                                    <?php
-                                    $fecha_hasta = new DateTime($promo['fechaHastaPromo']);
-                                    $hoy = new DateTime();
-                                    $dias_restantes = $hoy->diff($fecha_hasta)->days;
-                                    $dias_total = (new DateTime($promo['fechaDesdePromo']))->diff($fecha_hasta)->days;
-                                    $dias_transcurridos = (new DateTime($promo['fechaDesdePromo']))->diff($hoy)->days;
-                                    $dias_transcurridos = min(max($dias_transcurridos, 0), $dias_total);
-                                    ?>
-                                    <tr>
-                                        <td>
-                                            <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">
-                                                <?= htmlspecialchars($promo['textoPromo']) ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge-modern badge-<?= strtolower($promo['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($promo['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
-                                                <?= $promo['categoriaCliente'] ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <?php
-                                            $badge_class = [
-                                                'pendiente' => 'warning',
-                                                'aprobada' => 'success',
-                                                'denegada' => 'danger'
-                                            ][$promo['estadoPromo']] ?? 'warning';
-                                            ?>
-                                            <span class="badge-modern badge-<?= $badge_class ?>">
-                                                <?= ucfirst($promo['estadoPromo']) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
-                                                    <span class="badge-modern badge-<?= $dias_restantes > 7 ? 'success' : ($dias_restantes > 0 ? 'warning' : 'danger') ?>">
-                                                        <?= $dias_restantes > 0 ? $dias_restantes . ' días' : 'Expirada' ?>
-                                                    </span>
-                                            <?php else: ?>
-                                                    <span class="badge-modern badge-secondary">-</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <?php if ($promo['estadoPromo'] == 'aprobada'): ?>
-                                                    <span class="badge-modern badge-info">
-                                                        <?= $dias_transcurridos ?>/<?= $dias_total ?> días
-                                                    </span>
-                                            <?php else: ?>
-                                                    <span class="badge-modern badge-secondary">-</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -745,7 +827,7 @@ require_once '../includes/header-panel.php';
             </div>
             <h3 class="section-title">Distribución por Categoría</h3>
         </div>
-        
+
         <div style="overflow-x: auto;">
             <table class="table-modern">
                 <thead>
@@ -758,26 +840,26 @@ require_once '../includes/header-panel.php';
                 </thead>
                 <tbody>
                     <?php foreach ($categorias_stats as $categoria): ?>
-                            <?php
-                            $promos_categoria = array_filter($promociones_stats, fn($p) => $p['categoriaCliente'] == $categoria['categoriaCliente']);
-                            $total_categoria = count($promos_categoria);
-                            $aprobadas_categoria = count(array_filter($promos_categoria, fn($p) => $p['estadoPromo'] == 'aprobada'));
-                            $tasa_aprobacion = $total_categoria > 0 ? ($aprobadas_categoria / $total_categoria) * 100 : 0;
-                            ?>
-                            <tr>
-                                <td>
-                                    <span class="badge-modern badge-<?= strtolower($categoria['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($categoria['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
-                                        <?= $categoria['categoriaCliente'] ?>
-                                    </span>
-                                </td>
-                                <td><strong><?= $total_categoria ?></strong></td>
-                                <td><?= $aprobadas_categoria ?></td>
-                                <td>
-                                    <span class="badge-modern badge-<?= $tasa_aprobacion >= 70 ? 'success' : ($tasa_aprobacion >= 40 ? 'warning' : 'danger') ?>">
-                                        <?= round($tasa_aprobacion, 1) ?>%
-                                    </span>
-                                </td>
-                            </tr>
+                        <?php
+                        $promos_categoria = array_filter($promociones_stats, fn($p) => $p['categoriaCliente'] == $categoria['categoriaCliente']);
+                        $total_categoria = count($promos_categoria);
+                        $aprobadas_categoria = count(array_filter($promos_categoria, fn($p) => $p['estadoPromo'] == 'aprobada'));
+                        $tasa_aprobacion = $total_categoria > 0 ? ($aprobadas_categoria / $total_categoria) * 100 : 0;
+                        ?>
+                        <tr>
+                            <td>
+                                <span class="badge-modern badge-<?= strtolower($categoria['categoriaCliente']) == 'inicial' ? 'success' : (strtolower($categoria['categoriaCliente']) == 'medium' ? 'warning' : 'danger') ?>">
+                                    <?= $categoria['categoriaCliente'] ?>
+                                </span>
+                            </td>
+                            <td><strong><?= $total_categoria ?></strong></td>
+                            <td><?= $aprobadas_categoria ?></td>
+                            <td>
+                                <span class="badge-modern badge-<?= $tasa_aprobacion >= 70 ? 'success' : ($tasa_aprobacion >= 40 ? 'warning' : 'danger') ?>">
+                                    <?= round($tasa_aprobacion, 1) ?>%
+                                </span>
+                            </td>
+                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
@@ -786,44 +868,135 @@ require_once '../includes/header-panel.php';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Animación de las barras de progreso
-    const progressBars = document.querySelectorAll('.progress-fill');
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                const originalWidth = bar.style.width;
-                bar.style.width = '0';
-                setTimeout(() => {
-                    bar.style.width = originalWidth;
-                }, 100);
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animación de las barras de progreso
+        const progressBars = document.querySelectorAll('.progress-fill');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bar = entry.target;
+                    const originalWidth = bar.style.width;
+                    bar.style.width = '0';
+                    setTimeout(() => {
+                        bar.style.width = originalWidth;
+                    }, 100);
+                }
+            });
+        });
+
+        progressBars.forEach(bar => observer.observe(bar));
+
+        // Animación de números
+        const statNumbers = document.querySelectorAll('.stat-number');
+        statNumbers.forEach(stat => {
+            const finalValue = parseInt(stat.textContent);
+            if (!isNaN(finalValue)) {
+                let currentValue = 0;
+                const increment = Math.max(1, finalValue / 30);
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= finalValue) {
+                        stat.textContent = finalValue;
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(currentValue);
+                    }
+                }, 50);
             }
         });
     });
+</script>
 
-    progressBars.forEach(bar => observer.observe(bar));
-    
-    // Animación de números
-    const statNumbers = document.querySelectorAll('.stat-number');
-    statNumbers.forEach(stat => {
-        const finalValue = parseInt(stat.textContent);
-        if (!isNaN(finalValue)) {
-            let currentValue = 0;
-            const increment = Math.max(1, finalValue / 30);
-            const timer = setInterval(() => {
-                currentValue += increment;
-                if (currentValue >= finalValue) {
-                    stat.textContent = finalValue;
-                    clearInterval(timer);
-                } else {
-                    stat.textContent = Math.floor(currentValue);
-                }
-            }, 50);
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tipoSel = document.getElementById('tipoReporteDueno');
+        const usosOnly = document.querySelectorAll('.usos-only');
+        const btn = document.getElementById('btnExportDueno');
+        const filtrosForm = document.getElementById('filtrosForm');
+
+        function syncColumns() {
+            const showUsos = tipoSel.value === 'usos';
+            usosOnly.forEach(el => el.style.display = showUsos ? '' : 'none');
         }
+        tipoSel.addEventListener('change', syncColumns);
+        syncColumns();
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tipo = tipoSel.value;
+            const desde = filtrosForm.fecha_desde.value || '';
+            const hasta = filtrosForm.fecha_hasta.value || '';
+            const columnas = Array.from(document.querySelectorAll('.export-bar .form-check-input:checked')).map(i => i.value);
+            const url = `../api/report_data.php?tipo=${encodeURIComponent(tipo)}${desde?`&fecha_desde=${encodeURIComponent(desde)}`:''}${hasta?`&fecha_hasta=${encodeURIComponent(hasta)}`:''}`;
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
+            btn.disabled = true;
+            const tryLoadLogo = () => fetch('../img/logo.png').then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(res => {
+                const reader = new FileReader();
+                reader.onload = () => res(reader.result);
+                reader.readAsDataURL(b);
+            })).catch(() => null);
+            Promise.all([fetch(url, {
+                    credentials: 'same-origin'
+                }).then(r => r.json()), tryLoadLogo()])
+                .then(([data, logo]) => {
+                    if (data.error) throw new Error('error');
+                    const doc = new window.jspdf.jsPDF({
+                        unit: 'pt',
+                        format: 'a4'
+                    });
+                    const title = `${data.site} - ${data.tipo.toUpperCase()} (${new Date().toLocaleDateString()})`;
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(14);
+                    if (logo) {
+                        doc.addImage(logo, 'PNG', 40, 28, 24, 24);
+                        doc.text(title, 70, 40);
+                    } else {
+                        doc.text(title, 40, 40);
+                    }
+                    doc.setFontSize(10);
+                    const filtersLine = `Local: <?= htmlspecialchars($local_nombre) ?> · Filtros: ${data.filters.fecha_desde||'-'} a ${data.filters.fecha_hasta||'-'}`;
+                    doc.text(filtersLine, 40, 60);
+                    const keys = data.rows.length ? Object.keys(data.rows[0]) : columnas;
+                    const selected = columnas.length ? keys.filter(k => columnas.includes(k)) : keys;
+                    const body = data.rows.map(r => selected.map(k => r[k] ?? ''));
+                    doc.autoTable({
+                        head: [selected],
+                        body,
+                        startY: 80,
+                        styles: {
+                            fontSize: 9,
+                            cellPadding: 4
+                        },
+                        headStyles: {
+                            fillColor: [139, 92, 246],
+                            textColor: 255
+                        },
+                        alternateRowStyles: {
+                            fillColor: [245, 245, 245]
+                        }
+                    });
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(9);
+                        doc.text(`${i} / ${pageCount}`, doc.internal.pageSize.getWidth() - 40, doc.internal.pageSize.getHeight() - 30, {
+                            align: 'right'
+                        });
+                    }
+                    doc.save(`reporte_${data.tipo}_${Date.now()}.pdf`);
+                })
+                .catch(() => {
+                    alert('No se pudo generar el PDF');
+                })
+                .finally(() => {
+                    btn.innerHTML = original;
+                    btn.disabled = false;
+                });
+        });
     });
-});
 </script>
 
 <?php require_once '../includes/footer-panel.php'; ?>
