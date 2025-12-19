@@ -76,7 +76,7 @@ require_once 'includes/header.php';
                     <h2 class="form-title">Envíanos un mensaje</h2>
                     <p class="form-subtitle">Te responderemos en el menor tiempo posible</p>
 
-                    <form class="contacto-form" id="contactoForm" method="POST" action="#">
+                    <form class="contacto-form" id="contactoForm" method="POST" action="enviar-contacto.php">
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label for="nombre" class="form-label">Nombre</label>
@@ -113,13 +113,6 @@ require_once 'includes/header.php';
                             <label for="mensaje" class="form-label">Mensaje</label>
                             <textarea class="form-control" id="mensaje" name="mensaje" rows="5" required
                                 placeholder="Cuéntanos cómo podemos ayudarte..."></textarea>
-                        </div>
-
-                        <div class="form-check mb-4">
-                            <input class="form-check-input" type="checkbox" id="terminos" name="terminos" required>
-                            <label class="form-check-label" for="terminos">
-                                Acepto los <a href="#" class="link-terminos">términos y condiciones</a>
-                            </label>
                         </div>
 
                         <button type="submit" class="btn-submit">
