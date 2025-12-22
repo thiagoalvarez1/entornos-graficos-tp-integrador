@@ -4,6 +4,18 @@ $pageTitle = "Contacto - Bandera Shopping";
 require_once 'includes/header.php';
 ?>
 
+<?php if (isset($_GET['ok'])): ?>
+    <div class="alert alert-success">
+        Mensaje enviado correctamente. Gracias por contactarnos.
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['error'])): ?>
+    <div class="alert alert-danger">
+        Ocurrió un error al enviar el mensaje.
+    </div>
+<?php endif; ?>
+
 <!-- Hero Contacto -->
 <div class="hero-contacto py-5">
     <div class="container">
