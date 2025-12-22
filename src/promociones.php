@@ -36,6 +36,95 @@ function convertirDias($diasSemana)
 $database = new Database();
 $conn = $database->getConnection();
 
+function getSiteTimezone()
+{
+    $tz = date_default_timezone_get();
+    return $tz ? $tz : 'UTC';
+}
+
+function parseDateFlex($value, $tz = null)
+{
+    $tz = $tz ?: getSiteTimezone();
+    $zone = new DateTimeZone($tz);
+    if ($value instanceof DateTime) {
+        return (clone $value)->setTimezone($zone);
+    }
+    $formats = [
+        'Y-m-d H:i:s',
+        'Y-m-d',
+        'd/m/Y H:i:s',
+        'd/m/Y',
+        DateTime::ATOM,
+        'm/d/Y H:i:s',
+        'm/d/Y'
+    ];
+    foreach ($formats as $fmt) {
+        $dt = DateTime::createFromFormat($fmt, (string)$value, $zone);
+        if ($dt instanceof DateTime) {
+            return $dt;
+        }
+    }
+    try {
+        return new DateTime((string)$value, $zone);
+    } catch (Exception $e) {
+        return null;
+    }
+}
+
+function validatePromoDates($start, $end, $tz = null)
+{
+    $tz = $tz ?: getSiteTimezone();
+    $zone = new DateTimeZone($tz);
+    $now = new DateTime('now', $zone);
+    $s = parseDateFlex($start, $tz);
+    $e = parseDateFlex($end, $tz);
+    if (!$s || !$e) {
+        return [
+            'valid' => false,
+            'reason' => 'invalid_format',
+            'message' => 'Fechas de promoción inválidas',
+            'now' => $now,
+            'start' => $s,
+            'end' => $e
+        ];
+    }
+    if ($now < $s) {
+        return [
+            'valid' => false,
+            'reason' => 'future',
+            'message' => 'La promoción aún no ha comenzado',
+            'now' => $now,
+            'start' => $s,
+            'end' => $e
+        ];
+    }
+    if ($now > $e) {
+        return [
+            'valid' => false,
+            'reason' => 'expired',
+            'message' => 'La promoción ha expirado',
+            'now' => $now,
+            'start' => $s,
+            'end' => $e
+        ];
+    }
+    return [
+        'valid' => true,
+        'reason' => null,
+        'message' => 'Promoción vigente',
+        'now' => $now,
+        'start' => $s,
+        'end' => $e
+    ];
+}
+
+function logValidationFailure($promoId, $reason, $details = [])
+{
+    $path = __DIR__ . '/logs/promociones_validation.log';
+    $entry = '[' . date('Y-m-d H:i:s') . "] promo_id={$promoId} reason={$reason} details=" . json_encode($details) . "\n";
+    @file_put_contents($path, $entry, FILE_APPEND);
+}
+
 // Configuración de paginación - CORREGIDO
 $por_pagina = 5;
 $pagina_actual = isset($_GET['pagina']) ? max(1, (int) $_GET['pagina']) : 1; // Asegurar mínimo 1
@@ -59,6 +148,7 @@ try {
         INNER JOIN locales l ON p.codLocal = l.codLocal
         WHERE p.estadoPromo = 'aprobada'
         AND p.fechaHastaPromo >= CURDATE()
+        AND p.fechaDesdePromo <= CURDATE()
     ";
     $params = [];
 
@@ -119,6 +209,8 @@ try {
             p.estadoPromo = 'aprobada'
         AND 
             p.fechaHastaPromo >= CURDATE()
+        AND
+            p.fechaDesdePromo <= CURDATE()
     ";
 
     // Aplicar filtros
@@ -151,7 +243,7 @@ try {
     $promociones = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // Obtener categorías únicas para el filtro
-    $query_categorias = "SELECT DISTINCT categoriaCliente FROM promociones WHERE estadoPromo = 'aprobada' ORDER BY categoriaCliente";
+    $query_categorias = "SELECT DISTINCT categoriaCliente FROM promociones WHERE estadoPromo = 'aprobada' AND fechaHastaPromo >= CURDATE() AND fechaDesdePromo <= CURDATE() ORDER BY categoriaCliente";
     $stmt_categorias = $conn->query($query_categorias);
     $categorias = $stmt_categorias->fetchAll(PDO::FETCH_COLUMN);
 
@@ -160,10 +252,11 @@ try {
                      FROM locales l 
                      INNER JOIN promociones p ON l.codLocal = p.codLocal 
                      WHERE p.estadoPromo = 'aprobada' 
+                     AND p.fechaHastaPromo >= CURDATE()
+                     AND p.fechaDesdePromo <= CURDATE()
                      ORDER BY l.nombreLocal";
     $stmt_locales = $conn->query($query_locales);
     $locales = $stmt_locales->fetchAll(PDO::FETCH_COLUMN);
-
 } catch (PDOException $e) {
     echo "<div class='container mt-5'><div class='alert alert-danger'>Error al cargar promociones: " . $e->getMessage() . "</div></div>";
     $promociones = [];
@@ -195,10 +288,10 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                         <i class="fas fa-search" aria-hidden="true"></i>
                         Buscar promoción
                     </label>
-                    <input type="text" id="busqueda" name="busqueda" class="filter-input" 
-                           placeholder="Texto de la promoción o local..."
-                           value="<?= htmlspecialchars($filtros['busqueda']) ?>"
-                           aria-describedby="busqueda-help">
+                    <input type="text" id="busqueda" name="busqueda" class="filter-input"
+                        placeholder="Texto de la promoción o local..."
+                        value="<?= htmlspecialchars($filtros['busqueda']) ?>"
+                        aria-describedby="busqueda-help">
                     <small id="busqueda-help" class="visually-hidden">
                         Busca por texto de promoción o nombre del local
                     </small>
@@ -280,8 +373,7 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                                         <?= htmlspecialchars($promo['nombreLocal']) ?>
                                     </h3>
                                     <span class="badge 
-                                        <?= $promo['categoriaCliente'] == 'Premium' ? 'bg-warning' :
-                                            ($promo['categoriaCliente'] == 'Medium' ? 'bg-info' : 'bg-secondary') ?>"
+                                        <?= $promo['categoriaCliente'] == 'Premium' ? 'bg-warning' : ($promo['categoriaCliente'] == 'Medium' ? 'bg-info' : 'bg-secondary') ?>"
                                         aria-label="Categoría: <?= htmlspecialchars($promo['categoriaCliente']) ?>">
                                         <?= htmlspecialchars($promo['categoriaCliente']) ?>
                                     </span>
@@ -290,6 +382,23 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                                 <p class="card-text"><?= htmlspecialchars($promo['textoPromo']) ?></p>
                             </div>
                             <div class="card-footer bg-transparent border-0 pt-0">
+                                <?php
+                                $validation = validatePromoDates($promo['fechaDesdePromo'], $promo['fechaHastaPromo']);
+                                $isCliente = isset($_SESSION['user_type']) && $_SESSION['user_type'] === USER_CLIENT;
+                                if (!$validation['valid']) {
+                                    logValidationFailure(
+                                        $promo['codPromo'],
+                                        $validation['reason'],
+                                        [
+                                            'start' => $promo['fechaDesdePromo'],
+                                            'end' => $promo['fechaHastaPromo'],
+                                            'user_id' => $_SESSION['user_id'] ?? null
+                                        ]
+                                    );
+                                }
+                                $startFmt = $validation['start'] instanceof DateTime ? $validation['start']->format('d/m/Y') : htmlspecialchars($promo['fechaDesdePromo']);
+                                $endFmt = $validation['end'] instanceof DateTime ? $validation['end']->format('d/m/Y') : htmlspecialchars($promo['fechaHastaPromo']);
+                                ?>
                                 <ul class="list-unstyled mb-0 small" aria-label="Detalles de la promoción">
                                     <li class="text-muted">
                                         <i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>
@@ -297,7 +406,7 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                                     </li>
                                     <li class="text-muted">
                                         <i class="far fa-calendar-alt me-1" aria-hidden="true"></i>
-                                        Válido hasta: <?= date('d/m/Y', strtotime($promo['fechaHastaPromo'])) ?>
+                                        Vigencia: <?= $startFmt ?> a <?= $endFmt ?>
                                     </li>
                                     <li class="text-muted">
                                         <i class="fas fa-clock me-1" aria-hidden="true"></i>
@@ -305,10 +414,30 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                                     </li>
                                 </ul>
                                 <div class="d-grid mt-3">
-                                    <a href="login.php?id=<?= $promo['codPromo'] ?>" class="btn btn-primary-modern"
-                                       aria-label="Solicitar promoción de <?= htmlspecialchars($promo['nombreLocal']) ?> - <?= htmlspecialchars($promo['textoPromo']) ?>">
-                                        Solicitar Promoción <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
-                                    </a>
+                                    <?php if ($validation['valid'] && $isCliente): ?>
+                                        <a href="login.php?id=<?= $promo['codPromo'] ?>" class="btn btn-primary-modern"
+                                            aria-label="Solicitar promoción de <?= htmlspecialchars($promo['nombreLocal']) ?> - <?= htmlspecialchars($promo['textoPromo']) ?>">
+                                            Solicitar Promoción <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                                        </a>
+                                    <?php elseif (!$validation['valid']): ?>
+                                        <?php if ($validation['reason'] === 'future'): ?>
+                                            <button class="btn btn-secondary" disabled aria-disabled="true">
+                                                Disponible desde <?= $startFmt ?>
+                                            </button>
+                                        <?php elseif ($validation['reason'] === 'expired'): ?>
+                                            <button class="btn btn-secondary" disabled aria-disabled="true">
+                                                Promoción expirada
+                                            </button>
+                                        <?php else: ?>
+                                            <button class="btn btn-secondary" disabled aria-disabled="true">
+                                                Fechas no válidas
+                                            </button>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <button class="btn btn-outline-secondary" disabled aria-disabled="true">
+                                            Inicia sesión como cliente para aplicar
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -335,8 +464,8 @@ $url_base = "promociones.php?" . http_build_query($filtros);
             <ul class="pagination justify-content-center">
                 <!-- Botón Anterior -->
                 <li class="page-item <?= $pagina_actual == 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual - 1 ?>" 
-                       aria-label="Página anterior" <?= $pagina_actual == 1 ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual - 1 ?>"
+                        aria-label="Página anterior" <?= $pagina_actual == 1 ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                         <span aria-hidden="true">&laquo;</span>
                     </a>
                 </li>
@@ -353,10 +482,10 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                 }
 
                 for ($i = $inicio; $i <= $fin; $i++):
-                    ?>
+                ?>
                     <li class="page-item <?= $i == $pagina_actual ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= $url_base ?>&pagina=<?= $i ?>" 
-                           aria-label="Página <?= $i ?>" <?= $i == $pagina_actual ? 'aria-current="page"' : '' ?>>
+                        <a class="page-link" href="<?= $url_base ?>&pagina=<?= $i ?>"
+                            aria-label="Página <?= $i ?>" <?= $i == $pagina_actual ? 'aria-current="page"' : '' ?>>
                             <?= $i ?>
                         </a>
                     </li>
@@ -367,13 +496,13 @@ $url_base = "promociones.php?" . http_build_query($filtros);
                         <li class="page-item disabled"><span class="page-link" aria-hidden="true">...</span></li>
                     <?php endif; ?>
                     <li class="page-item"><a class="page-link" href="<?= $url_base ?>&pagina=<?= $total_paginas ?>"
-                           aria-label="Ir a página <?= $total_paginas ?>"><?= $total_paginas ?></a></li>
+                            aria-label="Ir a página <?= $total_paginas ?>"><?= $total_paginas ?></a></li>
                 <?php endif; ?>
 
                 <!-- Botón Siguiente -->
                 <li class="page-item <?= $pagina_actual == $total_paginas ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual + 1 ?>" 
-                       aria-label="Página siguiente" <?= $pagina_actual == $total_paginas ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                    <a class="page-link" href="<?= $url_base ?>&pagina=<?= $pagina_actual + 1 ?>"
+                        aria-label="Página siguiente" <?= $pagina_actual == $total_paginas ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                         <span aria-hidden="true">&raquo;</span>
                     </a>
                 </li>

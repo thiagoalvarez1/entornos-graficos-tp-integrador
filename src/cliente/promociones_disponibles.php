@@ -34,6 +34,48 @@ if (!$promocion) {
     exit();
 }
 
+function getSiteTimezone()
+{
+    $tz = date_default_timezone_get();
+    return $tz ? $tz : 'UTC';
+}
+function parseDateFlex($value, $tz = null)
+{
+    $tz = $tz ?: getSiteTimezone();
+    $zone = new DateTimeZone($tz);
+    if ($value instanceof DateTime) return (clone $value)->setTimezone($zone);
+    $formats = ['Y-m-d H:i:s', 'Y-m-d', 'd/m/Y H:i:s', 'd/m/Y', DateTime::ATOM, 'm/d/Y H:i:s', 'm/d/Y'];
+    foreach ($formats as $fmt) {
+        $dt = DateTime::createFromFormat($fmt, (string)$value, $zone);
+        if ($dt instanceof DateTime) return $dt;
+    }
+    try {
+        return new DateTime((string)$value, $zone);
+    } catch (Exception $e) {
+        return null;
+    }
+}
+function validatePromoDates($start, $end, $tz = null)
+{
+    $tz = $tz ?: getSiteTimezone();
+    $zone = new DateTimeZone($tz);
+    $now = new DateTime('now', $zone);
+    $s = parseDateFlex($start, $tz);
+    $e = parseDateFlex($end, $tz);
+    if (!$s || !$e) return ['valid' => false, 'reason' => 'invalid_format', 'message' => 'Fechas de promoción inválidas', 'now' => $now, 'start' => $s, 'end' => $e];
+    if ($now < $s) return ['valid' => false, 'reason' => 'future', 'message' => 'La promoción aún no ha comenzado', 'now' => $now, 'start' => $s, 'end' => $e];
+    if ($now > $e) return ['valid' => false, 'reason' => 'expired', 'message' => 'La promoción ha expirado', 'now' => $now, 'start' => $s, 'end' => $e];
+    return ['valid' => true, 'reason' => null, 'message' => 'Promoción vigente', 'now' => $now, 'start' => $s, 'end' => $e];
+}
+function logValidationFailure($promoId, $reason, $details = [])
+{
+    $path = dirname(__DIR__) . '/logs/promociones_validation.log';
+    $entry = '[' . date('Y-m-d H:i:s') . "] promo_id={$promoId} reason={$reason} details=" . json_encode($details) . "\n";
+    @file_put_contents($path, $entry, FILE_APPEND);
+}
+
+$validation = validatePromoDates($promocion['fechaDesdePromo'], $promocion['fechaHastaPromo']);
+
 // Verificar si el cliente ya solicitó esta promoción
 $currentUser = $auth->getCurrentUser();
 $codCliente = $currentUser['id'];
@@ -53,17 +95,21 @@ if ($stmtCheck->rowCount() > 0) {
 // Procesar solicitud
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     try {
-        $queryInsert = "INSERT INTO uso_promociones (codCliente, codPromo, fechaUsoPromo, estado) 
-                       VALUES (:codCliente, :codPromo, NOW(), 'enviada')";
-        $stmtInsert = $conn->prepare($queryInsert);
-        $stmtInsert->bindParam(':codCliente', $codCliente, PDO::PARAM_INT);
-        $stmtInsert->bindParam(':codPromo', $codPromo, PDO::PARAM_INT);
-
-        if ($stmtInsert->execute()) {
-            header('Location: mis_promociones.php?success=solicitud_enviada');
-            exit();
+        if (!$validation['valid']) {
+            logValidationFailure($promocion['codPromo'], $validation['reason'], ['start' => $promocion['fechaDesdePromo'], 'end' => $promocion['fechaHastaPromo'], 'user_id' => $codCliente]);
+            $error = $validation['message'];
         } else {
-            $error = "Error al enviar la solicitud";
+            $queryInsert = "INSERT INTO uso_promociones (codCliente, codPromo, fechaUsoPromo, estado) 
+                           VALUES (:codCliente, :codPromo, NOW(), 'enviada')";
+            $stmtInsert = $conn->prepare($queryInsert);
+            $stmtInsert->bindParam(':codCliente', $codCliente, PDO::PARAM_INT);
+            $stmtInsert->bindParam(':codPromo', $codPromo, PDO::PARAM_INT);
+            if ($stmtInsert->execute()) {
+                header('Location: mis_promociones.php?success=solicitud_enviada');
+                exit();
+            } else {
+                $error = "Error al enviar la solicitud";
+            }
         }
     } catch (PDOException $e) {
         $error = "Error: " . $e->getMessage();
@@ -133,8 +179,10 @@ require_once '../includes/header-panel.php';
                             <div class="col-md-4 text-end">
                                 <div class="bg-light p-3 rounded">
                                     <small class="text-muted">Estado</small>
-                                    <div class="badge-status badge-approved mt-1" role="status"
-                                        aria-label="Promoción disponible">Disponible</div>
+                                    <div class="badge-status <?= $validation['valid'] ? 'badge-approved' : 'badge-danger' ?> mt-1" role="status"
+                                        aria-label="<?= $validation['valid'] ? 'Promoción disponible' : 'Promoción no disponible' ?>">
+                                        <?= $validation['valid'] ? 'Disponible' : 'No disponible' ?>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -245,14 +293,14 @@ require_once '../includes/header-panel.php';
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const btnSolicitar = document.getElementById('btnSolicitar');
         const form = document.getElementById('solicitudForm');
         const promocionNombre = "<?= htmlspecialchars($promocion['textoPromo']) ?>";
         const localNombre = "<?= htmlspecialchars($promocion['nombreLocal']) ?>";
 
         if (btnSolicitar && form) {
-            btnSolicitar.addEventListener('click', function () {
+            btnSolicitar.addEventListener('click', function() {
                 Swal.fire({
                     title: '¿Solicitar promoción?',
                     html: `

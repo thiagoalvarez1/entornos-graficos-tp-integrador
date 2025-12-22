@@ -36,6 +36,8 @@ $query_disponibles = "SELECT
     FROM promociones p
     JOIN locales l ON p.codLocal = l.codLocal
     WHERE p.estadoPromo = 'aprobada' 
+    AND p.fechaDesdePromo <= CURDATE()
+    AND p.fechaHastaPromo >= CURDATE()
     AND (
         -- Cliente Premium puede ver todas las categorías
         (:categoria = 'Premium') OR
@@ -323,7 +325,7 @@ require_once '../includes/header-panel.php';
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Animación de números en estadísticas
         const statNumbers = document.querySelectorAll('.card-panel h3');
         statNumbers.forEach(stat => {
@@ -346,11 +348,11 @@ require_once '../includes/header-panel.php';
         // Efectos hover para las tarjetas
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
-            card.addEventListener('mouseenter', function () {
+            card.addEventListener('mouseenter', function() {
                 this.style.transform = 'translateY(-5px)';
             });
 
-            card.addEventListener('mouseleave', function () {
+            card.addEventListener('mouseleave', function() {
                 this.style.transform = 'translateY(0)';
             });
         });
