@@ -1,6 +1,4 @@
 <?php
-// includes/header-panel.php - Header optimizado para paneles
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -177,7 +175,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                     }
                 });
             </script>
-            <!-- ========== FIN DEL JAVASCRIPT ========== -->
 
 </body>
 

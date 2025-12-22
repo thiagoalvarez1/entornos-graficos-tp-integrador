@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($action)) {
 
             case 'eliminar':
                 $codLocal = intval($_POST['codLocal']);
-                $nombre = trim($_POST['nombre']); // Asegúrate de enviar el nombre desde el formulario
+                $nombre = trim($_POST['nombre']);
 
                 // Verificar si tiene promociones activas
                 $check_promos = "SELECT COUNT(*) as total FROM promociones WHERE codLocal = :codLocal AND estadoPromo = 'aprobada'";

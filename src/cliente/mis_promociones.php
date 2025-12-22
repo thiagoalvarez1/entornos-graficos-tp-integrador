@@ -7,13 +7,11 @@ $auth = new Auth();
 $database = new Database();
 $conn = $database->getConnection();
 
-// Verificar que el usuario sea cliente
 $auth->checkAccess([USER_CLIENT]);
 
 $pageTitle = "Mis Promociones";
 require_once '../includes/header-panel.php';
 
-// Obtener el ID del usuario actual
 $currentUser = $auth->getCurrentUser();
 $codCliente = $currentUser['id'];
 

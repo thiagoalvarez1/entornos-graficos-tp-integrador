@@ -26,7 +26,6 @@ if (!$usuario) {
     exit();
 }
 
-// Procesar el formulario si se envió
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = trim($_POST['nombre'] ?? '');
 

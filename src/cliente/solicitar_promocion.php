@@ -7,10 +7,8 @@ $auth = new Auth();
 $database = new Database();
 $conn = $database->getConnection();
 
-// Verificar que el usuario sea cliente
 $auth->checkAccess([USER_CLIENT]);
 
-// Obtener ID de la promoción desde la URL
 $codPromo = $_GET['id'] ?? null;
 
 if (!$codPromo) {
@@ -74,7 +72,6 @@ $pageTitle = "Solicitar Promoción";
 require_once '../includes/header-panel.php';
 ?>
 
-<!-- SweetAlert2 CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
 <div class="container-fluid py-4">
@@ -220,7 +217,6 @@ require_once '../includes/header-panel.php';
     </div>
 </div>
 
-<!-- SweetAlert2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
@@ -267,7 +263,6 @@ require_once '../includes/header-panel.php';
                     buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        // Enviar el formulario
                         form.submit();
                     }
                 });

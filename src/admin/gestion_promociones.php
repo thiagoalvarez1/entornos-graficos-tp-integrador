@@ -340,7 +340,6 @@ $promociones_activas = $stmt_activas->fetchAll(PDO::FETCH_ASSOC);
             });
         });
 
-        // Animación de números en estadísticas
         document.addEventListener('DOMContentLoaded', function () {
             const statNumbers = document.querySelectorAll('.stat-number');
             statNumbers.forEach(stat => {
@@ -362,5 +361,4 @@ $promociones_activas = $stmt_activas->fetchAll(PDO::FETCH_ASSOC);
         });
     </script>
 </body>
-
 </html>

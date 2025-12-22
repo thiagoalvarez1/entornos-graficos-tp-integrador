@@ -313,7 +313,6 @@ require_once '../includes/header-panel.php';
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // 1. ANIMACIÓN DE NÚMEROS EN ESTADÍSTICAS (solo si existen)
         const statNumbers = document.querySelectorAll('.card-panel h3');
         statNumbers.forEach(stat => {
             const finalValue = parseInt(stat.textContent);
@@ -332,7 +331,6 @@ require_once '../includes/header-panel.php';
             }
         });
 
-        // 2. EFECTOS HOVER PARA TARJETAS (solo si existen)
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
             card.addEventListener('mouseenter', function () {
@@ -344,7 +342,6 @@ require_once '../includes/header-panel.php';
             });
         });
 
-        // 3. ANIMACIÓN DE ENTRADA PARA TARJETAS (solo si existen)
         const animatedCards = document.querySelectorAll('.card-panel');
         animatedCards.forEach((card, index) => {
             card.style.opacity = '0';
@@ -357,7 +354,6 @@ require_once '../includes/header-panel.php';
             }, index * 100);
         });
 
-        // 4. CONFIRMACIÓN PARA ACCIONES (solo si existen)
         const actionButtons = document.querySelectorAll('.btn-danger, .btn-success');
         actionButtons.forEach(button => {
             button.addEventListener('click', function (e) {

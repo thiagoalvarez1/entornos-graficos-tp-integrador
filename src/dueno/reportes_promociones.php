@@ -26,7 +26,7 @@ $local_id = $local['codLocal'];
 $local_nombre = $local['nombreLocal'];
 
 // Obtener parámetros de filtro
-$fecha_desde = $_GET['fecha_desde'] ?? date('Y-m-01'); // Primer día del mes
+$fecha_desde = $_GET['fecha_desde'] ?? date('Y-m-01');
 $fecha_hasta = $_GET['fecha_hasta'] ?? date('Y-m-d');
 $filtro_promocion = $_GET['promocion'] ?? 'todas';
 
@@ -695,21 +695,17 @@ require_once '../includes/header-panel.php';
                                                     $fecha_hasta = new DateTime($promo['fechaHastaPromo']);
                                                     $hoy = new DateTime();
 
-                                                    // Calcular días
                                                     $dias_total = $fecha_desde->diff($fecha_hasta)->days;
                                                     $dias_transcurridos = $fecha_desde->diff($hoy)->days;
                                                     $dias_restantes = $hoy->diff($fecha_hasta)->days;
 
-                                                    // Ajustar valores
                                                     $dias_transcurridos = min(max($dias_transcurridos, 0), $dias_total);
 
-                                                    // Si estamos antes de la fecha de inicio
                                                     if ($hoy < $fecha_desde) {
                                                         $dias_transcurridos = 0;
                                                         $dias_restantes = $hoy->diff($fecha_desde)->days;
                                                     }
 
-                                                    // Si estamos después de la fecha de fin
                                                     if ($hoy > $fecha_hasta) {
                                                         $dias_restantes = 0;
                                                     }

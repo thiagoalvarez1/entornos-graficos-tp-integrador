@@ -1,6 +1,6 @@
 <?php
 // Herramienta para identificar archivos con duplicados
-echo "<h2>🔍 Buscando archivos con código duplicado</h2>";
+echo "<h2>Buscando archivos con código duplicado</h2>";
 
 $filesToCheck = [
     'index.php',

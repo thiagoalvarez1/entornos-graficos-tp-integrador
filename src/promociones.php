@@ -475,8 +475,7 @@ $url_base = "promociones.php?" . htmlspecialchars(http_build_query($filtros), EN
         }
 
         window.addEventListener('scroll', toggleFloatingButton);
-        toggleFloatingButton(); // Estado inicial
-
+        toggleFloatingButton();
         // Efectos hover en tarjetas
         const promocionCards = document.querySelectorAll('.promocion-card');
         promocionCards.forEach(card => {

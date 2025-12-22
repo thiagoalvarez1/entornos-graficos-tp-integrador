@@ -6,12 +6,10 @@ require_once '../includes/database.php';
 $auth = new Auth();
 $auth->checkAccess([USER_CLIENT]);
 
-// Obtener datos del cliente
 $database = new Database();
 $conn = $database->getConnection();
 $user_id = $_SESSION['user_id'];
 
-// Primero: Determinar la categoría del cliente
 $query_categoria = "SELECT 
     CASE 
         WHEN COUNT(*) >= 4 THEN 'Premium'
@@ -26,7 +24,6 @@ $stmt_categoria->bindParam(':user_id', $user_id);
 $stmt_categoria->execute();
 $categoria_cliente = $stmt_categoria->fetch(PDO::FETCH_ASSOC)['categoria'];
 
-// Segundo: Promociones disponibles según jerarquía de categorías
 $query_disponibles = "SELECT 
     p.codPromo,
     p.textoPromo,
@@ -64,7 +61,6 @@ $stmt_disponibles->bindParam(':categoria', $categoria_cliente);
 $stmt_disponibles->execute();
 $promociones_disponibles = $stmt_disponibles->fetchAll(PDO::FETCH_ASSOC);
 
-// El resto del código permanece igual...
 $query_stats = "SELECT 
     COUNT(DISTINCT up.codPromo) as promociones_usadas,
     COUNT(DISTINCT p.codLocal) as locales_visitados,
@@ -127,11 +123,11 @@ require_once '../includes/header-panel.php';
             <div class="mt-2">
                 <small class="text-muted">
                     <?php if ($categoria_cliente == 'Premium'): ?>
-                        ✅ Puedes acceder a todas las promociones
+                        Puedes acceder a todas las promociones
                     <?php elseif ($categoria_cliente == 'Medium'): ?>
-                        ⚡ Puedes acceder a promociones Medium e Inicial
+                        Puedes acceder a promociones Medium e Inicial
                     <?php else: ?>
-                        🔒 Solo promociones Inicial disponibles
+                        Solo promociones Inicial disponibles
                     <?php endif; ?>
                 </small>
             </div>
@@ -360,13 +356,12 @@ require_once '../includes/header-panel.php';
             fetch(window.location.href)
                 .then(response => response.text())
                 .then(html => {
-                    // Aquí podrías actualizar las estadísticas si fuera necesario
                     console.log('Página actualizada silenciosamente');
                 })
                 .catch(() => {
-                    // Silenciar errores de red
+
                 });
-        }, 30000); // Cada 30 segundos
+        }, 30000);
     });
 </script>
 

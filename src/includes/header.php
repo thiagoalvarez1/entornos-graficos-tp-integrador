@@ -1,7 +1,4 @@
 <?php
-// includes/header.php - SOLO el código del header
-
-// Iniciar sesión si no está iniciada
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -19,18 +16,15 @@ $userEmail = $isLoggedIn ? $_SESSION['user_email'] : '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo isset($pageTitle) ? $pageTitle . ' - ' : ''; ?>Bandera Shopping</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <!-- Bootstrap JS Bundle -->
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <link rel="stylesheet" href="css/header.css">
@@ -43,11 +37,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 echo ($currentPage == 'login.php' || $currentPage == 'registro.php') ? 'login-page' : '';
 ?>">
 
-    <!-- Enlace para saltar navegación - NUEVO -->
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
     <?php if ($currentPage != 'login.php' && $currentPage != 'registro.php'): ?>
-        <!-- Navigation Header - Solo mostrar si NO es login o registro -->
         <nav class="navbar navbar-expand-lg navbar-modern" aria-label="Navegación principal">
             <div class="container">
                 <a class="navbar-brand-modern" href="<?php echo SITE_URL; ?>index.php">

@@ -1,5 +1,4 @@
 <?php
-// Asegúrate de que $userType se haya cargado en header-panel.php
 $currentPage = basename($_SERVER['PHP_SELF']);
 ?>
 <div class="position-sticky pt-3 sidebar-sticky">

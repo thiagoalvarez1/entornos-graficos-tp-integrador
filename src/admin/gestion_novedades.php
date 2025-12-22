@@ -12,10 +12,7 @@ $conn = $database->getConnection();
 // Manejar mensajes de éxito/error de la sesión
 $success = $_SESSION['success'] ?? '';
 $error = $_SESSION['error'] ?? '';
-// Limpiar mensajes de la sesión después de mostrarlos
 unset($_SESSION['success'], $_SESSION['error']);
-
-// ... el resto de tu código ...
 
 if (isset($_GET['error'])) {
     switch($_GET['error']) {
@@ -226,7 +223,7 @@ require_once '../includes/header-panel.php';
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Add smooth hover effects to form inputs
+
         const inputs = document.querySelectorAll('.form-control');
         inputs.forEach(input => {
             input.addEventListener('focus', function () {
@@ -240,7 +237,6 @@ require_once '../includes/header-panel.php';
             });
         });
 
-        // Auto-resize textarea
         const textarea = document.querySelector('textarea[name="texto"]');
         if (textarea) {
             textarea.addEventListener('input', function () {

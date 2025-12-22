@@ -46,8 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['generar_reporte'])) {
     $tipo_reporte = $_POST['tipo_reporte'];
     $formato = $_POST['formato'];
 
-    // Aquí iría la lógica para generar el reporte en el formato especificado
-    // Por ahora simulamos la generación
     switch ($tipo_reporte) {
         case 'promociones':
             $mensaje = "Reporte de promociones generado exitosamente en formato " . strtoupper($formato);

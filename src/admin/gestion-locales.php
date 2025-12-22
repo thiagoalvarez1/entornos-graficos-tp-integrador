@@ -17,13 +17,10 @@ $pageTitle = "Gestión de Locales";
 $swal_data = $_SESSION['swal'] ?? '';
 unset($_SESSION['swal']);
 
-// --- 1. Lógica para obtener Locales y Dueños ---
-
 $locales = [];
 $duenos = [];
 
 try {
-    // A. Obtener lista de locales con el email del dueño
     $query_locales = "
         SELECT 
             l.*, 
@@ -37,7 +34,6 @@ try {
     $stmt_locales->execute();
     $locales = $stmt_locales->fetchAll(PDO::FETCH_ASSOC);
 
-    // B. Obtener lista de Dueños disponibles (usuarios con rol de dueño de local)
     $query_duenos = "
         SELECT 
             codUsuario, 
@@ -102,7 +98,6 @@ require_once '../includes/header-panel.php';
                                         <?php if ($local['estado_dueno'] !== 'activo'): ?>
                                             <span class="badge bg-danger ms-1" role="status"
                                                 aria-label="Dueño inactivo - El local no aparecerá al público">
-                                                ⚠️
                                             </span>
                                         <?php endif; ?>
                                     </td>
@@ -324,13 +319,10 @@ require_once '../includes/header-panel.php';
         </div>
     </div>
 </div>
-
-<!-- SweetAlert2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Mostrar SweetAlert desde sesión PHP
         <?php if (!empty($swal_data)): ?>
             Swal.fire({
                 icon: '<?php echo $swal_data['icon']; ?>',
@@ -343,7 +335,6 @@ require_once '../includes/header-panel.php';
             });
         <?php endif; ?>
 
-        // 1. Lógica para llenar el modal de edición
         document.querySelectorAll('.edit-local-btn').forEach(button => {
             button.addEventListener('click', function () {
                 const codLocal = this.getAttribute('data-id');
@@ -362,7 +353,6 @@ require_once '../includes/header-panel.php';
             });
         });
 
-        // 2. Lógica para la eliminación con SweetAlert
         document.querySelectorAll('.delete-local-btn').forEach(button => {
             button.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -414,7 +404,6 @@ require_once '../includes/header-panel.php';
             });
         });
 
-        // 3. Validación de formularios con SweetAlert
         const crearForm = document.getElementById('crearLocalForm');
         const editarForm = document.getElementById('editarLocalForm');
 
@@ -491,7 +480,6 @@ require_once '../includes/header-panel.php';
             });
         }
 
-        // 4. Limpiar formulario de creación al cerrar modal
         const crearModal = document.getElementById('crearLocalModal');
         if (crearModal) {
             crearModal.addEventListener('hidden.bs.modal', function () {

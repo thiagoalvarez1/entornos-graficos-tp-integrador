@@ -1,5 +1,3 @@
-</div><!-- Cierre del main-content -->
-</div><!-- Cierre del container principal -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -22,8 +20,6 @@
         }
     });
 
-    // Gráficos y otras funcionalidades específicas del panel
-    // ... tu código de gráficos aquí ...
 </script>
 
 </body>

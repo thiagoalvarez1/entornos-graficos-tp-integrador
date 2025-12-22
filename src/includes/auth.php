@@ -25,15 +25,11 @@ class Auth
             if ($stmt->rowCount() > 0) {
                 return "El usuario ya existe";
             }
-
-            // Hash de la contraseña
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            // Generar token de verificación
             $verificationToken = bin2hex(random_bytes(32));
             $tokenExpiry = date('Y-m-d H:i:s', time() + VERIFICATION_TOKEN_EXPIRY);
 
-            // Estado inicial según tipo de usuario y verificación
             $estado = USER_STATUS_PENDING;
             if (EMAIL_VERIFICATION_REQUIRED) {
                 $estado = USER_STATUS_UNVERIFIED;
@@ -52,7 +48,6 @@ class Auth
             $stmt->bindParam(':token_expires', $tokenExpiry);
 
             if ($stmt->execute()) {
-                // Enviar email de verificación
                 if (EMAIL_VERIFICATION_REQUIRED) {
                     $this->sendVerificationEmail($email, $verificationToken, $nombre);
                 }
@@ -65,8 +60,6 @@ class Auth
         }
     }
 
-    // Enviar email de verificación CON PHPMailer
-// Enviar email de verificación - VERSIÓN CORREGIDA
     private function sendVerificationEmail($email, $token, $nombre)
     {
         // CREAR EL LINK SIEMPRE
@@ -83,11 +76,11 @@ class Auth
             $result = $emailSender->sendVerificationEmail($email, $nombre, $token);
 
             if (!$result) {
-                // Si falla el envío, guardar en archivo de errores
+
                 $logMessage = "[" . date('Y-m-d H:i:s') . "] Email falló - " . $email . " - Link: " . $verificationUrl . "\n";
                 file_put_contents('email_errors.log', $logMessage, FILE_APPEND);
             } else {
-                // Si el email se envía, también guardar en log de éxito
+
                 $logMessage = "[" . date('Y-m-d H:i:s') . "] Email enviado - " . $email . " - Link: " . $verificationUrl . "\n";
                 file_put_contents('email_success.log', $logMessage, FILE_APPEND);
             }
@@ -97,7 +90,7 @@ class Auth
         } catch (Exception $e) {
             error_log("Error en sendVerificationEmail: " . $e->getMessage());
 
-            // Guardar error en archivo
+
             $logMessage = "[" . date('Y-m-d H:i:s') . "] EXCEPCIÓN - " . $email . " - Error: " . $e->getMessage() . "\n";
             file_put_contents('email_errors.log', $logMessage, FILE_APPEND);
 
@@ -120,16 +113,12 @@ class Auth
             if ($stmt->rowCount() == 1) {
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                // Actualizar usuario como verificado
                 $updateQuery = "UPDATE usuarios 
                                SET estado = :estado, 
                                    verification_token = NULL, 
                                    token_expires = NULL 
                                WHERE codUsuario = :id";
                 $updateStmt = $this->conn->prepare($updateQuery);
-
-                // Si es dueño de local, mantener como pendiente para aprobación
-                // Si es cliente, activar directamente
                 $nuevoEstado = ($user['tipoUsuario'] === USER_OWNER) ? USER_STATUS_PENDING : USER_STATUS_ACTIVE;
 
                 $updateStmt->bindParam(':estado', $nuevoEstado);
@@ -215,15 +204,12 @@ class Auth
             if ($stmt->rowCount() == 1) {
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                // Verificar contraseña
                 if (password_verify($password, $user['claveUsuario'])) {
 
-                    // Verificar si el email está verificado
                     if (EMAIL_VERIFICATION_REQUIRED && $user['estado'] === USER_STATUS_UNVERIFIED) {
                         return "Por favor verifica tu email antes de iniciar sesión. <a href='resend-verification.php?email=" . urlencode($email) . "'>Reenviar email de verificación</a>";
                     }
 
-                    // Verificar si está pendiente (dueños de local)
                     if ($user['estado'] === USER_STATUS_PENDING) {
                         return "Tu cuenta está pendiente de aprobación. Te notificaremos cuando sea activada.";
                     }
@@ -247,8 +233,6 @@ class Auth
         }
     }
 
-    // Los demás métodos permanecen igual...
-
     // Iniciar sesión por Email (para auto-login tras verificación)
     public function loginByEmail($email)
     {
@@ -262,9 +246,9 @@ class Auth
             if ($stmt->rowCount() == 1) {
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                // Verificar estado (solo permitir si está activo o pendiente de aprobación pero verificado)
+                
                 if ($user['estado'] === USER_STATUS_UNVERIFIED) {
-                    return false; // No debería pasar si viene de verifyEmail, pero por seguridad
+                    return false;
                 }
 
                 // Iniciar sesión

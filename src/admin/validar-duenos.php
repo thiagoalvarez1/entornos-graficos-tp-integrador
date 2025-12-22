@@ -5,24 +5,19 @@ require_once '../includes/auth.php';
 $auth = new Auth();
 $auth->checkAccess(['administrador']);
 
-// Conexión a la base de datos
 $servername = "localhost";
 $username = "root";
 $password = "";
 $dbname = "shopping_promos";
 
-// Crear conexión
 $conn = new mysqli($servername, $username, $password, $dbname);
 
-// Verificar conexión
 if ($conn->connect_error) {
     die("Conexión fallida: " . $conn->connect_error);
 }
 
-// Mensaje de éxito
 $mensaje_exito = '';
 
-// ========== PROCESAR ACCIONES - DEBE IR ANTES DE CUALQUIER HTML ==========
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['usuario_id']) && isset($_POST['accion'])) {
     $usuario_id = intval($_POST['usuario_id']);
     $accion = $_POST['accion'];
@@ -30,13 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['usuario_id']) && isse
     error_log("=== PROCESANDO FORMULARIO ===");
     error_log("Usuario ID: $usuario_id, Acción: $accion");
 
-    // Validar que el usuario_id sea válido
     if ($usuario_id <= 0) {
         die("Error: ID de usuario inválido");
     }
     error_log("ID que se intentará actualizar: " . $usuario_id);
-
-    // Determinar el nuevo estado según la acción
     if ($accion === 'aprobar') {
         $nuevo_estado = 'activo';
         $mensaje_exito = "Dueño aprobado correctamente";
@@ -50,28 +42,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['usuario_id']) && isse
         die("Error: Acción no válida");
     }
 
-    // Actualizar en la base de datos
     $sql = "UPDATE usuarios SET estado = '$nuevo_estado' WHERE codUsuario = $usuario_id AND tipoUsuario = 'dueño de local'";
 
     error_log("Ejecutando SQL: $sql");
 
     if ($conn->query($sql) === TRUE) {
-        error_log("✅ Actualización exitosa. Filas afectadas: " . $conn->affected_rows);
+        error_log("Actualización exitosa. Filas afectadas: " . $conn->affected_rows);
 
-        // Redirigir para evitar reenvío del formulario
         header("Location: " . $_SERVER['PHP_SELF'] . "?success=1&mensaje=" . urlencode($mensaje_exito));
         exit();
     } else {
-        error_log("❌ Error en la consulta: " . $conn->error);
-        // Guardar el error para mostrar después
+        error_log("Error en la consulta: " . $conn->error);
         $error_message = "Error: " . $conn->error;
     }
 }
 
-// Consultas para mostrar datos (DESPUÉS del procesamiento del POST)
 $total = $pendientes = $aprobados = $rechazados = 0;
 
-// Consulta para estadísticas
 $sql_stats = "SELECT 
     COUNT(*) as total,
     SUM(estado = 'pendiente') as pendientes,
@@ -89,19 +76,16 @@ if ($result_stats && $result_stats->num_rows > 0) {
     $rechazados = $stats['rechazados'];
 }
 
-// Consulta para obtener dueños pendientes de validación
 $sql_pendientes = "SELECT codUsuario, nombreUsuario, fechaRegistro, estado 
                    FROM usuarios 
                    WHERE tipoUsuario = 'dueño de local' AND estado = 'pendiente'";
 $result_pendientes = $conn->query($sql_pendientes);
 
-// Consulta para obtener dueños aprobados
 $sql_aprobados = "SELECT codUsuario, nombreUsuario, fechaRegistro, estado 
                   FROM usuarios 
                   WHERE tipoUsuario = 'dueño de local' AND estado = 'activo'";
 $result_aprobados = $conn->query($sql_aprobados);
 
-// ========== AHORA SÍ PUEDE IR EL HTML ==========
 $pageTitle = "Validar Dueños de Locales";
 require_once '../includes/header-panel.php';
 ?>
@@ -345,10 +329,7 @@ require_once '../includes/header-panel.php';
             </div>
         </div>
     </div>
-
-    <!-- SOLO JAVASCRIPT PARA ANIMACIONES, SIN BLOQUEAR FORMULARIOS -->
     <script>
-        // Solo animaciones, no interferir con formularios
         document.addEventListener('DOMContentLoaded', function () {
             const cards = document.querySelectorAll('.stat-card');
             cards.forEach((card, index) => {
@@ -374,11 +355,8 @@ require_once '../includes/header-panel.php';
                     this.querySelector('.user-avatar').style.transform = 'scale(1)';
                 });
             });
-
-            // Mostrar alerta si hay un parámetro de éxito en la URL
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('success') === '1') {
-                // La alerta ya se muestra con PHP, este código es opcional
                 console.log('Operación exitosa detectada en URL');
             }
         });
@@ -388,6 +366,5 @@ require_once '../includes/header-panel.php';
 </html>
 
 <?php
-// Cerrar conexión
 $conn->close();
 ?>

@@ -33,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } elseif (strlen($nombre) < 3) {
         $error = "El nombre del local debe tener al menos 3 caracteres";
     } else {
-        // Si ya existe, actualizar
         if ($local) {
             $query = "UPDATE locales SET 
                       nombreLocal = :nombre, 
@@ -51,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             if ($stmt->execute()) {
                 $success = "Local actualizado correctamente. Los cambios están pendientes de aprobación.";
-                // Actualizar los datos locales
                 $local['nombreLocal'] = $nombre;
                 $local['ubicacionLocal'] = $ubicacion;
                 $local['rubroLocal'] = $rubro;
@@ -585,18 +583,6 @@ require_once '../includes/header-panel.php';
 
 
             </div>
-            <!--
-            <div
-                style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(139, 92, 246, 0.1);">
-                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                    <i class="fas fa-info-circle"></i>
-                    Para modificar los datos de tu local, contacta al administrador del sistema.
-                </p>
-                <button type="button" class="btn-primary" onclick="toggleEditMode()">
-                    <i class="fas fa-edit"></i> Solicitar Modificación
-                </button>
-            </div>
-            -->
 
         <?php else: ?>
                 <!-- Formulario para crear local -->
@@ -803,11 +789,6 @@ require_once '../includes/header-panel.php';
                 }
             });
         });
-
-        // Función de validación
-
-
-
 
         // Auto-focus en el primer campo
         const firstInput = document.querySelector('#nombre, #edit_nombre');

@@ -5,7 +5,7 @@ require_once 'includes/auth.php';
 session_start();
 $auth = new Auth();
 
-echo "<h2>🔍 Debug de Sesión y Autenticación</h2>";
+echo "<h2>Debug de Sesión y Autenticación</h2>";
 echo "<pre>";
 
 // Verificar datos de sesión
@@ -31,7 +31,7 @@ echo "</pre>";
 
 // Probar redirección manualmente
 if (isset($_SESSION['user_type'])) {
-    echo "<h3>🔀 Redirección manual:</h3>";
+    echo "<h3>Redirección manual:</h3>";
     echo "Tipo de usuario: <strong>" . $_SESSION['user_type'] . "</strong><br>";
     echo "Debería redirigir a: <strong>" . SITE_URL . $_SESSION['user_type'] . "/panel.php</strong>";
 }
