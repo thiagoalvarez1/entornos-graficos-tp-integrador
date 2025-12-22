@@ -17,8 +17,16 @@ if (isset($_GET['token'])) {
     $result = $auth->verifyEmail($token);
 
     if ($result['success']) {
-        $message = $result['message'];
-        $messageType = 'success';
+        // AUTO-LOGIN
+        if ($auth->loginByEmail($result['email'])) {
+            $message = $result['message'] . " <br><strong>¡Sesión iniciada automáticamente!</strong>";
+            $messageType = 'success';
+            // Redirección automática en 3 segundos
+            header("refresh:3;url=index.php");
+        } else {
+            $message = $result['message'];
+            $messageType = 'success';
+        }
     } else {
         $message = $result['message'];
         $messageType = 'error';
@@ -86,6 +94,7 @@ if (isset($_GET['token'])) {
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -113,13 +122,16 @@ if (isset($_GET['token'])) {
                 opacity: 0;
                 transform: scale(0.3);
             }
+
             50% {
                 opacity: 1;
                 transform: scale(1.05);
             }
+
             70% {
                 transform: scale(0.9);
             }
+
             100% {
                 opacity: 1;
                 transform: scale(1);
@@ -127,13 +139,24 @@ if (isset($_GET['token'])) {
         }
 
         @keyframes shake {
-            0%, 100% {
+
+            0%,
+            100% {
                 transform: translateX(0);
             }
-            10%, 30%, 50%, 70%, 90% {
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
                 transform: translateX(-5px);
             }
-            20%, 40%, 60%, 80% {
+
+            20%,
+            40%,
+            60%,
+            80% {
                 transform: translateX(5px);
             }
         }
@@ -244,12 +267,16 @@ if (isset($_GET['token'])) {
         }
 
         @keyframes float {
-            0%, 100% {
+
+            0%,
+            100% {
                 transform: translateY(0) rotate(0deg);
             }
+
             33% {
                 transform: translateY(-20px) rotate(120deg);
             }
+
             66% {
                 transform: translateY(-10px) rotate(240deg);
             }
@@ -264,26 +291,26 @@ if (isset($_GET['token'])) {
     <div class="verification-container">
         <div class="verification-card">
             <?php if ($messageType === 'success'): ?>
-                    <i class="fas fa-check-circle verification-icon icon-success"></i>
-                    <h2>¡Email Verificado Exitosamente!</h2>
+                <i class="fas fa-check-circle verification-icon icon-success"></i>
+                <h2>¡Email Verificado Exitosamente!</h2>
             <?php else: ?>
-                    <i class="fas fa-exclamation-circle verification-icon icon-error"></i>
-                    <h2>Error en la Verificación</h2>
+                <i class="fas fa-exclamation-circle verification-icon icon-error"></i>
+                <h2>Error en la Verificación</h2>
             <?php endif; ?>
 
             <p class="verification-message"><?php echo $message; ?></p>
 
             <div class="verification-actions">
                 <?php if ($messageType === 'success'): ?>
-                        <a href="login.php" class="btn-verification btn-primary-custom">
-                            <i class="fas fa-sign-in-alt"></i>
-                            Iniciar Sesión
-                        </a>
+                    <a href="index.php" class="btn-verification btn-primary-custom">
+                        <i class="fas fa-user-check"></i>
+                        Ir a mi Panel
+                    </a>
                 <?php else: ?>
-                        <a href="register.php" class="btn-verification btn-primary-custom">
-                            <i class="fas fa-user-plus"></i>
-                            Registrarse Nuevamente
-                        </a>
+                    <a href="register.php" class="btn-verification btn-primary-custom">
+                        <i class="fas fa-user-plus"></i>
+                        Registrarse Nuevamente
+                    </a>
                 <?php endif; ?>
                 <a href="index.php" class="btn-verification btn-secondary-custom">
                     <i class="fas fa-home"></i>
@@ -302,19 +329,19 @@ if (isset($_GET['token'])) {
             for (let i = 0; i < particleCount; i++) {
                 const particle = document.createElement('div');
                 particle.className = 'particle';
-                
+
                 // Tamaño aleatorio entre 2px y 6px
                 const size = Math.random() * 4 + 2;
                 particle.style.width = `${size}px`;
                 particle.style.height = `${size}px`;
-                
+
                 // Posición aleatoria
                 particle.style.left = `${Math.random() * 100}%`;
                 particle.style.top = `${Math.random() * 100}%`;
-                
+
                 // Retraso de animación aleatorio
                 particle.style.animationDelay = `${Math.random() * 6}s`;
-                
+
                 particlesContainer.appendChild(particle);
             }
         }

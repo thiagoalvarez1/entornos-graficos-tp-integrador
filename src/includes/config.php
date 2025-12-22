@@ -28,9 +28,9 @@ define('USER_STATUS_UNVERIFIED', 'no_verificado');
 
 define('SMTP_HOST', 'smtp.gmail.com');
 define('SMTP_PORT', 587);
-define('SMTP_USERNAME', 'tu-email@gmail.com'); // CAMBIA esto
-define('SMTP_PASSWORD', 'tu-password-de-aplicacion'); // Password de aplicación
-define('SMTP_FROM_EMAIL', 'tu-email@gmail.com'); // CAMBIA esto
+define('SMTP_USERNAME', 'banderashopping@gmail.com');
+define('SMTP_PASSWORD', 'nyqa dkwo tyiw rhtq');
+define('SMTP_FROM_EMAIL', 'banderashopping@gmail.com');// CAMBIA esto
 define('SMTP_FROM_NAME', 'Bandera Shopping');
 
 

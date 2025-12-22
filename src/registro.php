@@ -36,43 +36,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = $auth->register($email, $password, $tipoUsuario, $nombre, $categoria);
 
         if ($result === true) {
-            if ($result === true) {
-                if (EMAIL_VERIFICATION_REQUIRED) {
-                    // MOSTRAR LINK SIEMPRE
-                    if (isset($_SESSION['debug_verification_url'])) {
-                        $verificationUrl = $_SESSION['debug_verification_url'];
-                        $userEmail = $_SESSION['debug_verification_email'] ?? $email;
-
-                        // Usar una variable separada para el mensaje con HTML
-                        $successHTML = true;
-                        $verificationData = [
-                            'url' => $verificationUrl,
-                            'email' => $userEmail
-                        ];
-
-                        $success = ""; // Mensaje simple vacío
-
-                        // Limpiar la sesión inmediatamente
-                        unset($_SESSION['debug_verification_url']);
-                        unset($_SESSION['debug_verification_email']);
-                        unset($_SESSION['debug_verification_token']);
-                    } else {
-                        $success = "¡Registro exitoso! Te hemos enviado un email de verificación. Revisa tu bandeja de entrada.";
-                    }
-                } else {
-                    $success = "¡Registro exitoso! Ahora puedes iniciar sesión.";
-                }
-
-                if ($tipoUsuario === USER_OWNER && !isset($successHTML)) {
-                    $success = "Registro de Dueño de Local exitoso. " . (EMAIL_VERIFICATION_REQUIRED ?
-                        "Tu cuenta está pendiente de verificación y aprobación." :
-                        "Tu cuenta está en estado pendiente de aprobación.");
-                }
-
-                $nombre = $email = $tipoUsuario = $categoria = '';
+            if (EMAIL_VERIFICATION_REQUIRED) {
+                $success = "¡Registro exitoso! Te hemos enviado un email de verificación. Revisa tu bandeja de entrada.";
             } else {
-                $error = $result;
+                $success = "¡Registro exitoso! Ahora puedes iniciar sesión.";
             }
+
+            if ($tipoUsuario === USER_OWNER) {
+                $success = "Registro de Dueño de Local exitoso. " . (EMAIL_VERIFICATION_REQUIRED ?
+                    "Tu cuenta está pendiente de verificación y aprobación." :
+                    "Tu cuenta está en estado pendiente de aprobación.");
+            }
+
+            $nombre = $email = $tipoUsuario = $categoria = '';
+        } else {
+            $error = $result;
         }
     }
 }
@@ -116,39 +94,10 @@ $currentPage = 'registro.php';
                     </div>
                 <?php endif; ?>
 
-                <?php if (!empty($success) && !str_contains($success, '<div')): ?>
+                <?php if (!empty($success)): ?>
                     <div class="alert alert-success" role="alert">
                         <i class="fas fa-check-circle"></i>
                         <span><?php echo htmlspecialchars($success); ?></span>
-                    </div>
-                <?php elseif (!empty($success)): ?>
-                    <?php echo $success; ?>
-                <?php endif; ?>
-                <?php if (isset($successHTML) && isset($verificationData)): ?>
-                    <div class="alert alert-success" role="alert">
-                        <i class="fas fa-check-circle"></i>
-                        <strong>¡Registro exitoso!</strong> Tu cuenta ha sido creada correctamente.
-                    </div>
-
-                    <div class='alert alert-info' style='border-left: 4px solid #17a2b8;'>
-                        <h5><i class='fas fa-envelope'></i> Verificación Requerida</h5>
-                        <p><strong>Email registrado:</strong> <?php echo htmlspecialchars($verificationData['email']); ?>
-                        </p>
-                        <p><strong>Para activar tu cuenta, haz clic en este botón:</strong></p>
-                        <div class='mt-2 p-3 bg-light rounded text-center'>
-                            <a href='<?php echo $verificationData['url']; ?>' class='btn btn-success btn-lg fw-bold'
-                                style='word-break: break-all; white-space: normal;'>
-                                <i class='fas fa-check-circle'></i> VERIFICAR MI EMAIL AHORA
-                            </a>
-                        </div>
-                        <p class='mt-3 mb-1'><strong>O copia esta URL en tu navegador:</strong></p>
-                        <div class='p-2 bg-white border rounded small'
-                            style='word-break: break-all; font-family: monospace;'>
-                            <?php echo $verificationData['url']; ?>
-                        </div>
-                        <p class='mt-2 small text-muted'>
-                            <i class='fas fa-clock'></i> Este link expirará en 24 horas.
-                        </p>
                     </div>
                 <?php endif; ?>
 
@@ -181,18 +130,26 @@ $currentPage = 'registro.php';
                             value="<?= htmlspecialchars($email) ?>" required placeholder="ejemplo@correo.com">
                     </div>
 
-
-
                     <div class="form-group">
                         <label for="password" class="form-label">Contraseña</label>
-                        <input type="password" class="form-control" id="password" name="password" required
-                            placeholder="Mínimo 6 caracteres">
+                        <div class="password-input-container">
+                            <input type="password" class="form-control password-input" id="password" name="password"
+                                required placeholder="Mínimo 6 caracteres">
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <label for="password_confirm" class="form-label">Confirmar Contraseña</label>
-                        <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-                            required placeholder="Repite tu contraseña">
+                        <div class="password-input-container">
+                            <input type="password" class="form-control password-input" id="password_confirm"
+                                name="password_confirm" required placeholder="Repite tu contraseña">
+                            <button type="button" class="password-toggle" onclick="togglePassword('password_confirm')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn-register">
@@ -233,24 +190,24 @@ $currentPage = 'registro.php';
             }
         }
 
+        function togglePassword(fieldId) {
+            const passwordField = document.getElementById(fieldId);
+            const toggleIcon = passwordField.parentNode.querySelector('.password-toggle i');
+
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const tipoUsuarioSelect = document.getElementById('tipo_usuario');
             toggleCategoryField(tipoUsuarioSelect.value);
-        });
-    </script>
-    <script>
-        // Auto-scroll al mensaje de verificación
-        document.addEventListener('DOMContentLoaded', function () {
-            const verificationSection = document.querySelector('.alert-info');
-            if (verificationSection) {
-                verificationSection.scrollIntoView({ behavior: 'smooth' });
-
-                // Resaltar el botón
-                const verifyButton = verificationSection.querySelector('.btn-success');
-                if (verifyButton) {
-                    verifyButton.focus();
-                }
-            }
         });
     </script>
 </body>
