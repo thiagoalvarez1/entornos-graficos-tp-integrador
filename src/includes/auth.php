@@ -248,6 +248,39 @@ class Auth
     }
 
     // Los demás métodos permanecen igual...
+
+    // Iniciar sesión por Email (para auto-login tras verificación)
+    public function loginByEmail($email)
+    {
+        try {
+            $query = "SELECT codUsuario, nombreUsuario, tipoUsuario, categoriaCliente, estado 
+                  FROM usuarios WHERE nombreUsuario = :email";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bindParam(':email', $email);
+            $stmt->execute();
+
+            if ($stmt->rowCount() == 1) {
+                $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                // Verificar estado (solo permitir si está activo o pendiente de aprobación pero verificado)
+                if ($user['estado'] === USER_STATUS_UNVERIFIED) {
+                    return false; // No debería pasar si viene de verifyEmail, pero por seguridad
+                }
+
+                // Iniciar sesión
+                $_SESSION['user_id'] = $user['codUsuario'];
+                $_SESSION['user_email'] = $user['nombreUsuario'];
+                $_SESSION['user_type'] = $user['tipoUsuario'];
+                $_SESSION['user_category'] = $user['categoriaCliente'];
+                $_SESSION['user_status'] = $user['estado'];
+
+                return true;
+            }
+            return false;
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
     public function isLoggedIn()
     {
         return isset($_SESSION['user_id']);

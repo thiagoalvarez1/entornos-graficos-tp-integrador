@@ -71,6 +71,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <i class="fas fa-lock input-icon"></i>
                         <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
                         <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+                        <div class="password-input-container">
+                            <input type="password" class="form-control password-input" id="password" name="password"
+                                placeholder="••••••••" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="form-check">

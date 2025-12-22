@@ -11,7 +11,8 @@ $userEmail = $isLoggedIn ? $_SESSION['user_email'] : '';
 $currentUri = $_SERVER['REQUEST_URI'];
 $isAdminPanel = strpos($currentUri, '/admin/') !== false;
 $isDuenoPanel = strpos($currentUri, '/dueno/') !== false;
-$panelType = $isAdminPanel ? 'admin' : ($isDuenoPanel ? 'dueno' : '');
+$isClientePanel = strpos($currentUri, '/cliente/') !== false;
+$panelType = $isAdminPanel ? 'admin' : ($isDuenoPanel ? 'dueno' : ($isClientePanel ? 'cliente' : ''));
 
 // Configuración del panel
 $panelConfig = [
@@ -28,9 +29,20 @@ $panelConfig = [
     'dueno' => [
         'title' => 'Panel de Dueño',
         'menu' => [
+            ['icon' => 'fa-store', 'text' => 'Mi Local', 'link' => 'mi_local.php'],
             ['icon' => 'fa-tags', 'text' => 'Mis Promociones', 'link' => 'mis_promociones.php'],
             ['icon' => 'fa-clipboard-check', 'text' => 'Solicitudes', 'link' => 'mis_solicitudes.php'],
-            ['icon' => 'fa-chart-line', 'text' => 'Estadísticas', 'link' => 'reportes_promociones.php']
+            ['icon' => 'fa-chart-line', 'text' => 'Estadísticas', 'link' => 'reportes_promociones.php'],
+            ['icon' => 'fa-user-edit', 'text' => 'Editar Perfil', 'link' => 'editar_perfil.php'],
+            ['icon' => 'fa-key', 'text' => 'Cambiar Contraseña', 'link' => 'cambiar_password.php']
+        ]
+    ],
+    'cliente' => [
+        'title' => 'Panel de Cliente',
+        'menu' => [
+            ['icon' => 'fa-tags', 'text' => 'Mis Promociones', 'link' => 'mis_promociones.php'],
+            ['icon' => 'fa-user-edit', 'text' => 'Editar Perfil', 'link' => 'editar_perfil.php'],
+            ['icon' => 'fa-key', 'text' => 'Cambiar Contraseña', 'link' => 'cambiar_password.php']
         ]
     ]
 ];
@@ -113,6 +125,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         <button class="mobile-toggle" id="mobileToggle">
             <i class="fas fa-bars"></i>
         </button>
+
+        <!-- Overlay para móvil -->
+        <div class="sidebar-overlay"></div>
 
         <!-- Contenido Principal -->
         <main class="main-content">
