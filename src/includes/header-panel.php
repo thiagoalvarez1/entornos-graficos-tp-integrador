@@ -57,7 +57,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= isset($pageTitle) ? "$pageTitle - " : '' ?>Bandera Shopping</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -76,7 +75,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <?php endif; ?>
             </div>
 
-            <nav class="sidebar-menu">
+           <nav class="sidebar-menu">
                 <!-- Dashboard común -->
                 <a class="nav-link <?= $currentPage === 'panel.php' ? 'active' : '' ?>" href="panel.php">
                     <i class="fas fa-tachometer-alt"></i>
@@ -96,12 +95,26 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <div class="menu-divider"></div>
 
                 <!-- Menú común -->
-                <a class="nav-link" href="<?= SITE_URL ?>index.php">
+                <?php if ($_SESSION['user_type'] === 'dueño de local'): ?>
+                    <a class="nav-link <?= $currentPage === 'mi_local.php' ? 'active' : '' ?>" href="../dueno/mi_local.php">
+                        <i class="fas fa-tags"></i>
+                        <span>Mi local</span>
+                    </a>
+                <?php endif; ?>
+
+                <?php if ($_SESSION['user_type'] === 'cliente'): ?>
+                    <a class="nav-link <?= $currentPage === 'mis_promociones.php' ? 'active' : '' ?>" href="../cliente/mis_promociones.php">
+                        <i class="fas fa-tags"></i>
+                        <span>Mis Promociones</span>
+                    </a>
+                <?php endif; ?>
+
+                <a class="nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>" href="<?= SITE_URL ?>index.php">
                     <i class="fas fa-home"></i>
                     <span>Volver al Sitio</span>
                 </a>
 
-                <a class="nav-link text-danger" href="<?= SITE_URL ?>logout.php">
+                <a class="nav-link text-danger <?= $currentPage === 'logout.php' ? 'active' : '' ?>" href="<?= SITE_URL ?>logout.php">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Cerrar Sesión</span>
                 </a>

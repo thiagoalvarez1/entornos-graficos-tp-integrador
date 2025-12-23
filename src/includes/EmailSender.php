@@ -129,5 +129,59 @@ class EmailSender
             return false;
         }
     }
+
+    private function saveVerificationLinkToFile($email, $name, $url, $token)
+    {
+        $logMessage = "=== FALLBACK - EMAIL NO ENVIADO ===\n";
+        $logMessage .= "Para: " . $email . " (" . $name . ")\n";
+        $logMessage .= "Link de verificación: " . $url . "\n";
+        $logMessage .= "Token: " . $token . "\n";
+        $logMessage .= "Fecha: " . date('Y-m-d H:i:s') . "\n";
+        $logMessage .= "=================================\n\n";
+
+        file_put_contents('verification_links_fallback.log', $logMessage, FILE_APPEND);
+    }
+
+public function sendContactEmail($nombre, $email, $telefono, $asunto, $mensaje)
+    {
+        try {
+            // Mail del administrador
+            $this->mailer->addAddress(SMTP_FROM_EMAIL, SITE_NAME . ' - Admin');
+        // Responder al usuario
+        $this->mailer->addReplyTo($email, $nombre);
+
+        // Asunto del mail
+        $this->mailer->Subject = 'Nuevo mensaje de contacto - ' . SITE_NAME;
+
+        // Cuerpo HTML
+        $this->mailer->Body = "
+            <h2>Nuevo mensaje de contacto</h2>
+            <p><strong>Nombre:</strong> {$nombre}</p>
+            <p><strong>Email:</strong> {$email}</p>
+            <p><strong>Teléfono:</strong> {$telefono}</p>
+            <p><strong>Asunto:</strong> {$asunto}</p>
+            <hr>
+            <p><strong>Mensaje:</strong></p>
+            <p>" . nl2br(htmlspecialchars($mensaje)) . "</p>
+        ";
+
+        // Texto plano
+        $this->mailer->AltBody =
+            "Nuevo mensaje de contacto\n\n" .
+            "Nombre: {$nombre}\n" .
+            "Email: {$email}\n" .
+            "Teléfono: {$telefono}\n" .
+            "Asunto: {$asunto}\n\n" .
+            "Mensaje:\n{$mensaje}";
+
+        $this->mailer->send();
+        return true;
+
+    } catch (Exception $e) {
+        error_log("Error enviando contacto: " . $this->mailer->ErrorInfo);
+        return false;
+    }
+}
+
 }
 ?>

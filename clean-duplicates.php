@@ -21,9 +21,9 @@ foreach ($filesToCheck as $file) {
         $hasBody = strpos($content, '</body>') !== false;
 
         if ($hasDoctype || $hasHtml || $hasHead || $hasBody) {
-            echo "<p style='color: red;'>❌ $file - TIENE CÓDIGO DUPLICADO</p>";
+            echo "<p style='color: red;'>$file - TIENE CÓDIGO DUPLICADO</p>";
         } else {
-            echo "<p style='color: green;'>✅ $file - OK</p>";
+            echo "<p style='color: green;'>$file - OK</p>";
         }
     }
 }

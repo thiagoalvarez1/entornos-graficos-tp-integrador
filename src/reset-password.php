@@ -8,7 +8,7 @@ if (!$conn) {
     die("Error de conexión a la base de datos");
 }
 
-echo "<h2>🔄 Reseteo de Contraseñas</h2>";
+echo "<h2>Reseteo de Contraseñas</h2>";
 
 // Resetear contraseña del admin
 $nuevaPassword = password_hash('admin123', PASSWORD_DEFAULT);

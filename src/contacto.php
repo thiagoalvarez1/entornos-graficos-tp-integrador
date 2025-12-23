@@ -4,6 +4,18 @@ $pageTitle = "Contacto - Bandera Shopping";
 require_once 'includes/header.php';
 ?>
 
+<?php if (isset($_GET['ok'])): ?>
+    <div class="alert alert-success">
+        Mensaje enviado correctamente. Gracias por contactarnos.
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['error'])): ?>
+    <div class="alert alert-danger">
+        Ocurrió un error al enviar el mensaje.
+    </div>
+<?php endif; ?>
+
 <!-- Hero Contacto -->
 <section class="hero-contacto py-5" aria-labelledby="contacto-title">
     <div class="container">
@@ -77,8 +89,7 @@ require_once 'includes/header.php';
                     <h2 id="form-title" class="form-title">Envíanos un mensaje</h2>
                     <p class="form-subtitle" id="form-subtitle">Te responderemos en el menor tiempo posible</p>
 
-                    <form class="contacto-form" id="contactoForm" method="POST" action="#" 
-                          aria-labelledby="form-title" aria-describedby="form-subtitle">
+                    <form class="contacto-form" id="contactoForm" method="POST" action="enviar-contacto.php">
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label for="nombre" class="form-label">Nombre completo</label>
@@ -149,22 +160,8 @@ require_once 'includes/header.php';
                             <small id="mensaje-help" class="visually-hidden">Escribe tu mensaje aquí</small>
                         </div>
 
-                        <div class="form-check mb-4">
-                            <input class="form-check-input" 
-                                   type="checkbox" 
-                                   id="terminos" 
-                                   name="terminos" 
-                                   required
-                                   aria-required="true"
-                                   aria-describedby="terminos-help">
-                            <label class="form-check-label" for="terminos">
-                                Acepto los <a href="#" class="link-terminos" aria-label="Leer términos y condiciones">términos y condiciones</a>
-                            </label>
-                            <small id="terminos-help" class="visually-hidden">Debes aceptar los términos y condiciones para enviar el formulario</small>
-                        </div>
-
-                        <button type="submit" class="btn-submit" aria-label="Enviar mensaje de contacto">
-                            <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>Enviar Mensaje
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane me-2"></i>Enviar Mensaje
                         </button>
                     </form>
                 </div>

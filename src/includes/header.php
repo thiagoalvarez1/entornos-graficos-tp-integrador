@@ -57,7 +57,7 @@ echo ($currentPage == 'login.php' || $currentPage == 'registro.php') ? 'login-pa
                     </span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="collapse navbar-collapse" id="navbarNav"> 
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link-modern <?php echo $currentPage == 'index.php' ? 'active' : ''; ?>"
@@ -66,24 +66,27 @@ echo ($currentPage == 'login.php' || $currentPage == 'registro.php') ? 'login-pa
                                 <span>Inicio</span>
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link-modern <?php echo $currentPage == 'promociones.php' ? 'active' : ''; ?>"
                                 href="<?php echo SITE_URL; ?>promociones.php">
-                                <i class="fas fa-tags" aria-hidden="true"></i>
+                                <i class="fas fa-tags"></i>
                                 <span>Promociones</span>
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link-modern <?php echo $currentPage == 'locales.php' ? 'active' : ''; ?>"
                                 href="<?php echo SITE_URL; ?>locales.php">
-                                <i class="fas fa-store" aria-hidden="true"></i>
+                                <i class="fas fa-store"></i>
                                 <span>Locales</span>
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link-modern <?php echo $currentPage == 'contacto.php' ? 'active' : ''; ?>"
                                 href="<?php echo SITE_URL; ?>contacto.php">
-                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                                <i class="fas fa-envelope"></i>
                                 <span>Contacto</span>
                             </a>
                         </li>

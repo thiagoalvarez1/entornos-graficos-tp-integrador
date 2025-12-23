@@ -19,7 +19,7 @@ $archivos = [
     'logout.php'
 ];
 
-echo "<h3>📁 Archivos esenciales:</h3>";
+echo "<h3>Archivos esenciales:</h3>";
 foreach ($archivos as $archivo) {
     $ruta_completa = $_SERVER['DOCUMENT_ROOT'] . '/shopping-promos/src/' . $archivo;
     echo $archivo . ": " . (file_exists($ruta_completa) ?
